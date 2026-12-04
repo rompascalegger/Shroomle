@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Shroomle – Galerie</title>
+<style>
+  body { background: #111a14; color: #eee; font: 13px system-ui; margin: 16px; }
+  .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .z { background: radial-gradient(circle at 50% 40%, #2d3a26, #141c12); border-radius: 10px; padding: 6px; text-align: center; }
+  .z svg { width: 100%; height: 170px; }
+  .wachs { display: flex; gap: 4px; align-items: flex-end; height: 120px; }
+  .wachs svg { height: 100%; width: auto; flex: 1; }
+  label { display: block; margin: 8px 0; }
+  .laubaus .laubdecke { display: none; }
+</style>
+</head>
+<body>
+<label><input type="checkbox" id="laub"> Laub ausblenden</label>
+<label>Wachstum <input type="range" id="g" min="0.05" max="1" step="0.05" value="1"></label>
+<div class="raster" id="r"></div>
+<script type="module">
+  import { PILZE } from '../js/pilze.js';
+  import { pilzBild, schnittBild, unterseiteBild } from '../js/pilzart.js';
+  const r = document.getElementById('r');
+  const zeichne = () => {
+    const g = +document.getElementById('g').value;
+    r.innerHTML = PILZE.map((p) => `<div class="z">${pilzBild(p, { g, seed: 3 }).svg}<div>${p.nr}. ${p.name}</div><div style="display:flex;gap:4px;height:60px">${schnittBild(p)}${unterseiteBild(p)}</div></div>`).join('');
+  };
+  document.getElementById('g').oninput = zeichne;
+  document.getElementById('laub').onchange = (e) => document.body.classList.toggle('laubaus', e.target.checked);
+  zeichne();
+</script>
+</body>
+</html>
