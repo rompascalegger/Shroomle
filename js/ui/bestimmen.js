@@ -184,7 +184,7 @@ export function bestimmen(pilz) {
 
     async function abschliessen() {
       if (korbFlug) Sound.korb();
-      const ausFarbe = { reverse: '#cfe4ff', holo: '#e2a8ff', secret: '#ff8ad8', ghost: '#ffffff' }[fund.aus];
+      const ausFarbe = { reverse: '#cfe4ff', color: '#ffc47a', holo: '#e2a8ff', secret: '#ff8ad8', ghost: '#ffffff' }[fund.aus];
       if (fund.neu) await zeremonie({ titel: 'Neue Art entdeckt!', unter: `${esc(p.name)} · <span style="color:${sel.farbe}">${sel.name}</span>${fund.aus !== 'normal' ? ` · <span style="color:${ausFarbe}">${ai.name}</span>` : ''}`, text: `Nr. ${p.nr} von ${PILZE.length} im Pilzatlas`, karte: { id: p.id, eintrag: fund.eintrag, aus: fund.aus }, farbe: fund.aus !== 'normal' ? ausFarbe : sel.farbe, selten: p.selten + ai.rang, klasse: 'neu' });
       else if (fund.neueAus) { Sound.holo(fund.aus); await zeremonie({ titel: `${ai.name}!`, unter: esc(p.name), text: `Neue Ausführung für deinen Atlas · Chance ${einsVon(ai.p)} pro Fund`, karte: { id: p.id, eintrag: fund.eintrag, aus: fund.aus }, farbe: ausFarbe, selten: 3 + ai.rang, klasse: 'aus-' + fund.aus }); }
     }

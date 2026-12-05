@@ -39,16 +39,41 @@ export function mondPfad(p, r) {
 export const monat = () => new Date().getMonth() + 1;
 
 // ---------- Ausrüstung ----------
+// Der Korb ist persönlich und kommt überallhin mit. Laterne, Moospolster und Myzelnetz gelten nur im Gebiet, in das man sie kauft.
 export const AUSRUESTUNG = {
-  korb: { name: 'Grösserer Korb', text: '+1 Platz im Korb', max: 5, basis: 60, icon: 'korb' },
-  laterne: { name: 'Laterne', text: 'Seltene Pilze erscheinen öfter (+18 %)', max: 5, basis: 90, icon: 'laterne' },
-  moos: { name: 'Moospolster', text: 'Pilze wachsen schneller (+15 %)', max: 5, basis: 70, icon: 'moos' },
-  myzel: { name: 'Myzelnetz', text: '+1 Pilz gleichzeitig im Wald', max: 4, basis: 110, icon: 'myzel' },
+  korb: { name: 'Grösserer Korb', text: '+1 Platz im Korb – gilt überall', max: 5, basis: 60, icon: 'korb', gebiet: false },
+  laterne: { name: 'Laterne', text: 'Seltene Pilze erscheinen hier öfter (+18 %)', max: 5, basis: 90, icon: 'laterne', gebiet: true },
+  moos: { name: 'Moospolster', text: 'Pilze wachsen hier schneller (+15 %)', max: 5, basis: 70, icon: 'moos', gebiet: true },
+  myzel: { name: 'Myzelnetz', text: '+1 Pilz gleichzeitig in diesem Gebiet', max: 4, basis: 110, icon: 'myzel', gebiet: true },
 };
-export const preis = (k) => Math.round(AUSRUESTUNG[k].basis * 1.85 ** S().ausruestung[k]);
-export const korbPlatz = () => 5 + S().ausruestung.korb;
-export const maxPilze = () => 5 + S().ausruestung.myzel;
-export const wachstumsFaktor = () => 1 + 0.15 * S().ausruestung.moos;
+export function stufe(k, gebiet = S().gebiet) {
+  const a = S().ausruestung;
+  return AUSRUESTUNG[k].gebiet ? (a.gebiete?.[gebiet]?.[k] || 0) : (a[k] || 0);
+}
+// Ausrüstung in höheren Gebieten kostet etwas mehr
+export const preis = (k, gebiet = S().gebiet) => Math.round(AUSRUESTUNG[k].basis * 1.85 ** stufe(k, gebiet) * (AUSRUESTUNG[k].gebiet ? 1 + GEBIETE[gebiet].level * 0.06 : 1));
+export function kaufen(k, gebiet = S().gebiet) {
+  const s = S(), pr = preis(k, gebiet);
+  if (s.sporen < pr || stufe(k, gebiet) >= AUSRUESTUNG[k].max) return false;
+  s.sporen -= pr;
+  if (AUSRUESTUNG[k].gebiet) { s.ausruestung.gebiete = s.ausruestung.gebiete || {}; const g = (s.ausruestung.gebiete[gebiet] ||= {}); g[k] = (g[k] || 0) + 1; }
+  else s.ausruestung[k] = (s.ausruestung[k] || 0) + 1;
+  return true;
+}
+// Alte Spielstände hatten globale Ausrüstung: die dafür ausgegebenen Sporen werden zurückerstattet
+export function ausruestungUmstellen() {
+  const a = S().ausruestung;
+  let zurueck = 0;
+  for (const k of ['laterne', 'moos', 'myzel']) {
+    if (typeof a[k] === 'number') { for (let i = 0; i < a[k]; i++) zurueck += Math.round(AUSRUESTUNG[k].basis * 1.85 ** i); delete a[k]; }
+  }
+  a.gebiete = a.gebiete || {};
+  S().sporen += zurueck;
+  return zurueck;
+}
+export const korbPlatz = () => 5 + stufe('korb');
+export const maxPilze = () => 5 + stufe('myzel');
+export const wachstumsFaktor = () => 1 + 0.15 * stufe('moos');
 export const HINWEIS_PREIS = 12;
 
 // ---------- Stufen ----------
@@ -73,7 +98,7 @@ export function pilzZiehen(gebiet) {
   const gew = pool.map((p) => {
     let w = SELTENHEIT[p.selten].gewicht;
     w *= inSaison(p, m) ? 2.2 : 0.45;
-    if (p.selten >= 4) w *= 1 + 0.18 * s.ausruestung.laterne;
+    if (p.selten >= 4) w *= 1 + 0.18 * stufe('laterne', gebiet);
     if (p.selten >= 4 && mond.voll) w *= 1.5;
     if (p.lr[0] === lr) w *= 1.25;
     // Noch nicht gefundene Arten etwas bevorzugen – damit der Atlas wächst

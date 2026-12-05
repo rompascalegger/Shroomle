@@ -1,6 +1,6 @@
 // Shroomle – ein nächtlicher Pilzspaziergang. Einstieg, Navigation und Verdrahtung.
 import { laden, S, speichern } from './state.js';
-import { auftraegeAuffuellen, mondInfo } from './regeln.js';
+import { auftraegeAuffuellen, mondInfo, ausruestungUmstellen } from './regeln.js';
 import { Sound, entsperren, einstellen } from './audio.js';
 import { initWald, sichtbarSetzen } from './wald.js';
 import { initTexturen, initTooltip } from './karte.js';
@@ -14,6 +14,7 @@ import { meldung, schwebeText, sporenWolke } from './ui/dom.js';
 import { pilzBild } from './pilzart.js';
 
 laden();
+const erstattet = ausruestungUmstellen();
 auftraegeAuffuellen();
 initTexturen();
 initTooltip();
@@ -82,6 +83,7 @@ start.querySelector('.start-los').addEventListener('click', () => {
     setTimeout(() => meldung('Pilze wachsen langsam aus dem Waldboden. <b>Tippe einen an</b>, um ihn genauer anzusehen.'), 1400);
     setTimeout(() => meldung('Speisepilze kommen in den <b>Korb</b>. Am <b>Lagerfeuer</b> kochst du daraus ein Gericht.'), 6500);
   }
+  if (erstattet) setTimeout(() => meldung(`Ausrüstung gilt jetzt pro Gebiet. Deine bisherige Ausrüstung wurde mit <b>${erstattet} Sporen</b> erstattet – investiere sie dort, wo du sammelst.`, 'gut'), 1600);
 });
 document.getElementById('lade').remove();
 

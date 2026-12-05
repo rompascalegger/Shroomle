@@ -1,7 +1,7 @@
 // Pilzatlas: alle Karten, nach realer Häufigkeit geordnet. Kartengrösse = Seltenheit.
 import { PILZE, PILZ, SELTENHEIT, ESS } from '../pilze.js';
 import { S } from '../state.js';
-import { karteHTML, leereKarteHTML, karteElement, bindeNeigung, esc, AUSFUEHRUNGEN, besteAus, einsVon } from '../karte.js';
+import { karteHTML, leereKarteHTML, karteElement, bindeNeigung, esc, AUSFUEHRUNGEN, besteAus, einsVon, grosseKarte } from '../karte.js';
 import { h, dialog } from './dom.js';
 import { Sound } from '../audio.js';
 
@@ -58,7 +58,7 @@ export function kartenLupe(id, zumLexikon) {
   const status = h('p', { class: 'lupe-status' });
   const zeige = (aus) => {
     const hat = e.aus?.[aus] > 0;
-    const el = karteElement(id, e, { drehbar: hat, maxNeigung: 18, aus, gesperrt: !hat, groesse: Math.min(320, innerWidth * 0.8) });
+    const el = karteElement(id, e, { drehbar: hat, maxNeigung: 18, aus, gesperrt: !hat, groesse: grosseKarte(90) });
     platz.replaceChildren(el);
     const a = AUSFUEHRUNGEN.find((x) => x.key === aus);
     status.innerHTML = hat ? `<b>${a.name}</b> – du hast sie ${e.aus[aus]}×.` : `<b>${a.name}</b> – noch nicht gefunden. Chance pro Fund: ${einsVon(a.p)}.`;
@@ -72,7 +72,7 @@ export function kartenLupe(id, zumLexikon) {
   const anzahlAus = AUSFUEHRUNGEN.filter((a) => e.aus?.[a.key] > 0).length;
   const quote = Math.round((e.richtig / Math.max(1, e.n)) * 100);
   const info = h('div', { class: 'lupe-info', html: `<h3>${esc(p.name)}</h3><p class="leise"><i>${esc(p.latein)}</i> · ${esc(p.familie)}</p>
-    <div class="lupe-werte"><div><b>${e.n}</b><span>Funde</span></div><div><b>${quote}%</b><span>richtig bestimmt</span></div><div><b>${anzahlAus}/5</b><span>Ausführungen</span></div></div>
+    <div class="lupe-werte"><div><b>${e.n}</b><span>Funde</span></div><div><b>${quote}%</b><span>richtig bestimmt</span></div><div><b>${anzahlAus}/${AUSFUEHRUNGEN.length}</b><span>Ausführungen</span></div></div>
     <p>${esc(p.info)}</p>` });
   zeige(besteAus(e));
   const d = dialog(h('div', { class: 'lupe' }, [h('div', {}, [platz]), h('div', {}, [info, h('h4', { text: 'Ausführungen' }), varianten, status, h('button', { class: 'btn haupt', text: 'Im Lexikon lesen', onclick: () => { d.zu(); zumLexikon(id); } })])]), { klasse: 'dlg-lupe' });

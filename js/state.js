@@ -11,7 +11,7 @@ export function neuerStand() {
     genuss: null, // aktiver Genuss-Bonus: { name, faktor, bis }
     gerichtZaehler: 0,
     funde: {}, // id → { n, richtig, falsch, leuchtend, erst }
-    ausruestung: { korb: 0, laterne: 0, moos: 0, myzel: 0 },
+    ausruestung: { korb: 0, gebiete: {} }, // Korb persönlich, alles andere pro Gebiet: gebiete[gebiet] = { laterne, moos, myzel }
     gebiet: 'laub',
     auftraege: [], auftragZaehler: 0,
     stats: { richtig: 0, falsch: 0, gekocht: 0, eulen: 0, toedlichErkannt: 0, artRichtig: 0, besteMahlzeit: 0 },

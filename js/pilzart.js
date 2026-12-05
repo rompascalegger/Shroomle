@@ -89,27 +89,64 @@ function profil(kette, W, yr) {
   return obenY;
 }
 
-// ---------- Laubdecke über der Stielbasis ----------
-const LAUBFARBEN = ['#6b4a2a', '#8a5a2a', '#a8742e', '#5a3a22', '#7a5e32', '#94502a', '#6a6a30'];
+// ---------- Laubdecke über der Stielbasis (lässt sich wegräumen) ----------
+const LAUBFARBEN = ['#6b4a2a', '#8a5a2a', '#a8742e', '#5a3a22', '#7a5e32', '#94502a', '#6a6a30', '#b4823a', '#4e3420'];
+function blatt(r, x, y, L, a, f) {
+  const w = L * (0.3 + r() * 0.2);
+  const eiche = r() < 0.3;
+  let d;
+  if (eiche) {
+    d = `M${P(-L / 2, 0)}`;
+    for (let i = 1; i <= 4; i++) d += ` Q${P(-L / 2 + (L * (i - 0.5)) / 4, -w * 1.25)} ${P(-L / 2 + (L * i) / 4, -w * 0.55)}`;
+    for (let i = 3; i >= 0; i--) d += ` Q${P(-L / 2 + (L * (i + 0.5)) / 4, w * 1.25)} ${P(-L / 2 + (L * i) / 4, w * 0.55 * (i ? 1 : 0))}`;
+    d += 'Z';
+  } else d = `M${P(-L / 2, 0)} Q${P(0, -w)} ${P(L / 2, 0)} Q${P(0, w)} ${P(-L / 2, 0)}Z`;
+  return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(a)})"><path d="${d}" fill="${f}" stroke="${dunkel(f, 0.4)}" stroke-width=".4"/><path d="M${P(-L / 2, 0)} Q${P(0, -w * 0.5)} ${P(L / 2, 0)} Q${P(0, -w * 0.15)} ${P(-L / 2, 0)}Z" fill="${hell(f, 0.18)}" opacity=".55"/><path d="M${P(-L / 2 - 1.5, 0.3)} L${P(L / 2, 0)}" stroke="${dunkel(f, 0.45)}" stroke-width=".4"/></g>`;
+}
 function laubdecke(c, breite, hoehe) {
   const r = c.r;
   let s = '';
   const moos = c.linGrad([[0, '#4f6b2e'], [1, '#2c3f1a']]);
-  // Moospolster
-  for (let i = 0; i < 3; i++) {
+  const groesse = Math.max(0.55, Math.min(1.3, hoehe / 26));
+  // dunkler Laubhaufen als Grund, damit keine Lücken bleiben
+  s += `<path d="M${P(-breite * 1.15, 5)} C${P(-breite * 1.1, -hoehe * 0.55)} ${P(-breite * 0.5, -hoehe * 0.9)} ${P(0, -hoehe * 0.85)} C${P(breite * 0.5, -hoehe * 0.9)} ${P(breite * 1.1, -hoehe * 0.55)} ${P(breite * 1.15, 5)}Z" fill="#3a2614"/>`;
+  for (let i = 0; i < 4; i++) {
     const x = (r() - 0.5) * breite * 1.8, w = breite * (0.22 + r() * 0.2), h = hoehe * (0.2 + r() * 0.25);
     s += `<path d="M${P(x - w, 4)} C${P(x - w, -h * 0.6)} ${P(x - w * 0.4, -h)} ${P(x, -h)} C${P(x + w * 0.4, -h)} ${P(x + w, -h * 0.6)} ${P(x + w, 4)}Z" fill="${moos}"/>`;
     if (c.detail) for (let k = 0; k < 7; k++) { const px = x + (r() - 0.5) * w * 1.4; s += `<circle cx="${n(px)}" cy="${n(-h * (0.4 + r() * 0.5))}" r="${n(0.6 + r())}" fill="#6f8f3a" opacity=".7"/>`; }
   }
-  const anz = c.detail ? 16 : 10;
+  // dichte Blätterschicht, unten am dichtesten
+  const anz = c.detail ? 44 : 24;
   for (let i = 0; i < anz; i++) {
-    const x = (r() - 0.5) * breite * 2, y = -r() * hoehe * 0.95 + 3, L = (6 + r() * 9) * Math.max(0.55, Math.min(1.3, hoehe / 26)), w = L * (0.32 + r() * 0.2);
-    const a = (r() - 0.5) * 160, f = LAUBFARBEN[Math.floor(r() * LAUBFARBEN.length)];
-    s += `<g transform="translate(${n(x)},${n(y)}) rotate(${n(a)})"><path d="M${P(-L / 2, 0)} Q${P(0, -w)} ${P(L / 2, 0)} Q${P(0, w)} ${P(-L / 2, 0)}Z" fill="${f}" stroke="${dunkel(f, 0.35)}" stroke-width=".4"/><path d="M${P(-L / 2, 0)} L${P(L / 2, 0)}" stroke="${dunkel(f, 0.4)}" stroke-width=".35"/></g>`;
+    const tiefe = r() ** 0.8;
+    const brt = breite * (1.15 - tiefe * 0.45);
+    const x = (r() - 0.5) * brt * 2, y = -tiefe * hoehe * 0.92 + 4;
+    s += blatt(r, x, y, (6 + r() * 9) * groesse, (r() - 0.5) * 170, LAUBFARBEN[Math.floor(r() * LAUBFARBEN.length)]);
   }
-  // Nadeln, Zweiglein
-  for (let i = 0; i < 6; i++) { const x = (r() - 0.5) * breite * 2, y = -r() * hoehe * 0.7; const a = r() * 180; s += `<path d="M${P(x, y)} l${P(Math.cos(a) * 8, Math.sin(a) * 3)}" stroke="#4a3220" stroke-width=".8" stroke-linecap="round"/>`; }
+  for (let i = 0; i < 8; i++) { const x = (r() - 0.5) * breite * 2, y = -r() * hoehe * 0.7; const a = r() * 180; s += `<path d="M${P(x, y)} l${P(Math.cos(a) * 8, Math.sin(a) * 3)}" stroke="#4a3220" stroke-width=".8" stroke-linecap="round"/>`; }
   return `<g class="laubdecke">${s}</g>`;
+}
+
+// ---------- Bodenkissen: bleibt immer liegen und verdeckt die Stielenden ----------
+function bodenkissen(c, breite, hoch) {
+  const r = c.r;
+  const h = hoch;
+  // weich auslaufende Hügelform ohne senkrechte Kanten
+  const B = breite * 1.3;
+  let d = `M${P(-B, 6)}`;
+  const schritte = 12;
+  for (let i = 1; i <= schritte; i++) {
+    const t = i / schritte, x = -B + 2 * B * t;
+    const huelle = Math.sin(t * Math.PI) ** 0.6;
+    const y = i === schritte ? 6 : -h * huelle * (0.75 + r() * 0.35) + 6 * (1 - huelle);
+    d += ` Q${P(x - B / schritte, y - h * 0.25 * huelle)} ${P(x, y)}`;
+  }
+  d += ` Q${P(0, 10)} ${P(-B, 6)}Z`;
+  let s = `<path d="${d}" fill="${c.linGrad([[0, '#55732f'], [0.45, '#3a5222'], [1, '#2a2416']])}"/>`;
+  for (let i = 0; i < (c.detail ? 18 : 9); i++) { const x = (r() - 0.5) * breite * 2.2; s += `<path d="M${P(x, -h * 0.4)} q${P((r() - 0.5) * 3, -h * 0.9)} ${P((r() - 0.5) * 4, -h * (1 + r() * 0.8))}" stroke="${r() < 0.5 ? '#6f8f3a' : '#4f6b2e'}" stroke-width="${n(0.6 + r() * 0.5)}" fill="none" stroke-linecap="round"/>`; }
+  for (let i = 0; i < (c.detail ? 22 : 10); i++) s += `<circle cx="${n((r() - 0.5) * breite * 2.2)}" cy="${n(-r() * h * 0.7)}" r="${n(0.5 + r() * 0.8)}" fill="${r() < 0.5 ? '#7aa04a' : '#3a2a18'}" opacity=".8"/>`;
+  for (let i = 0; i < 5; i++) s += blatt(r, (r() - 0.5) * breite * 2, -r() * h * 0.5 + 1, (4 + r() * 5) * Math.min(1.2, h / 7), (r() - 0.5) * 40, LAUBFARBEN[Math.floor(r() * LAUBFARBEN.length)]);
+  return `<g class="bodenkissen">${s}</g>`;
 }
 
 function bodenschatten(c, rx) {
@@ -976,7 +1013,7 @@ export function pilzBild(art, opts = {}) {
     for (let i = 0; i < gruppe; i++) {
       const u = i / (gruppe - 1) - 0.5;
       const mitte = 1 - Math.abs(u) * 0.6;
-      items.push({ x: u * basisB * 1.9 * (gruppe > 3 ? 1.1 : 0.9) + (c.r() - 0.5) * 6, dy: -c.r() * 7, s: 0.68 + mitte * 0.32 + c.r() * 0.1, rot: u * 26 + (c.r() - 0.5) * 8, gg: clamp(g * (0.82 + c.r() * 0.2)) });
+      items.push({ x: u * basisB * 1.9 * (gruppe > 3 ? 1.1 : 0.9) + (c.r() - 0.5) * 6, dy: -c.r() * 4, s: 0.68 + mitte * 0.32 + c.r() * 0.1, rot: u * 26 + (c.r() - 0.5) * 8, gg: clamp(g * (0.82 + c.r() * 0.2)) });
     }
     items.sort((a, b) => a.dy - b.dy);
     let s = '';
@@ -1020,11 +1057,13 @@ export function pilzBild(art, opts = {}) {
   const schatten = bodenschatten(c, Math.max(breite * 0.9, 14));
   const tief = v.typ === 'hut' || v.typ === 'phallus';
   const laub = opts.laub === false ? '' : laubdecke(c, Math.max(streuung * 1.05, fbMax * 1.6, 10), tief ? Math.max(fbMax * 3.3, 12) : Math.max(fbMax * 1.2, 8));
+  const kissenBreite = Math.max(streuung * 0.95, fbMax * 1.5, 9);
+  const kissen = opts.laub === false ? '' : bodenkissen(c, kissenBreite, Math.max(4.5, Math.min(9, fbMax * 0.55 + (gruppe > 1 ? 3 : 0))));
   const pad = 6;
   const l = Math.min(c.minx, -breite) - pad, rr = Math.max(c.maxx, breite) + pad, t = c.miny - pad, b = 10;
   const w = rr - l, h = b - t;
   const box = { l, t, w, h };
-  const svg = `<svg class="pilz-svg" viewBox="${n(l)} ${n(t)} ${n(w)} ${n(h)}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${c.defs.join('')}</defs>${schatten}${hinten}<g class="pilz-koerper">${inhalt}</g>${laub}</svg>`;
+  const svg = `<svg class="pilz-svg" viewBox="${n(l)} ${n(t)} ${n(w)} ${n(h)}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${c.defs.join('')}</defs>${schatten}${hinten}<g class="pilz-koerper">${inhalt}</g>${kissen}${laub}</svg>`;
   return { svg, box };
 }
 

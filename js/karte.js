@@ -1,5 +1,5 @@
 // Pilzkarten – Darstellung und Federneigung aus der Cardle-Engine übernommen (cardview.js), angepasst an Pilze.
-// Kartengrösse = Seltenheit. Jede Karte gibt es in fünf Ausführungen: Normal, Reverse Holo, Holo, Secret Rare, Ghost Rare.
+// Kartengrösse = Seltenheit. Jede Karte gibt es in sechs Ausführungen: Normal, Reverse Holo, Color Rare, Holo, Secret Rare, Ghost Rare.
 import { PILZ, SELTENHEIT, ESS, LEBENSRAUM, MONATE, inSaison } from './pilze.js';
 import { pilzBild } from './pilzart.js';
 import { monat } from './regeln.js';
@@ -9,10 +9,11 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 // Ausführungen wie bei Cardle. p = Chance pro Fund (von der seltensten her gewürfelt), bonus = Sporen extra
 export const AUSFUEHRUNGEN = [
   { key: 'normal', name: 'Normal', kurz: '', p: 1, bonus: 0 },
-  { key: 'reverse', name: 'Reverse Holo', kurz: 'RH', p: 1 / 6, bonus: 10 },
-  { key: 'holo', name: 'Holo', kurz: 'H', p: 1 / 18, bonus: 30 },
-  { key: 'secret', name: 'Secret Rare', kurz: 'SR', p: 1 / 80, bonus: 100 },
-  { key: 'ghost', name: 'Ghost Rare', kurz: 'GR', p: 1 / 250, bonus: 250 },
+  { key: 'reverse', name: 'Reverse Holo', kurz: 'RH', p: 1 / 20, bonus: 20 },
+  { key: 'color', name: 'Color Rare', kurz: 'CR', p: 1 / 40, bonus: 40 },
+  { key: 'holo', name: 'Holo', kurz: 'H', p: 1 / 80, bonus: 80 },
+  { key: 'secret', name: 'Secret Rare', kurz: 'SR', p: 1 / 300, bonus: 250 },
+  { key: 'ghost', name: 'Ghost Rare', kurz: 'GR', p: 1 / 1000, bonus: 800 },
 ];
 export const AUS = Object.fromEntries(AUSFUEHRUNGEN.map((a, i) => [a.key, { ...a, rang: i }]));
 export function ausWuerfeln(faktor = 1) {
@@ -68,12 +69,49 @@ export function karteHTML(id, eintrag = { n: 1 }, opts = {}) {
  <div class="k-glanz"></div>
  ${opts.gesperrt ? `<div class="k-schloss"><b>🔒</b><span>${AUS[aus].name}</span><small>noch nicht gefunden</small></div>` : ''}
 </div>
-<div class="k-hinten">${rueckseite(p)}</div>
+<div class="k-hinten">${rueckseite()}</div>
 </div></div></div>`;
 }
 
-function rueckseite(p) {
-  return `<div class="rs-logo"><div class="rs-pilz">${kartenBild(p.id, 9).replace('class="pilz-svg"', 'class="pilz-svg silhouette"')}</div><div class="rs-text">SHROOMLE</div><div class="rs-sub">${esc(LEBENSRAUM[p.lr[0]])} · ${MONATE[p.monate[0] - 1]}–${MONATE[p.monate[1] - 1]}</div></div>`;
+// Rückseite: auf allen Karten dasselbe Shroomle-Logo
+const LOGO_RUECKSEITE = (() => {
+  const sterne = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2 - Math.PI / 2, r = 47 + (i % 2) * 3;
+    return `<circle cx="${(Math.cos(a) * r).toFixed(1)}" cy="${(Math.sin(a) * r).toFixed(1)}" r="${i % 2 ? 0.9 : 1.5}" fill="#ffe7a6" opacity="${i % 2 ? 0.6 : 0.95}"/>`;
+  }).join('');
+  const punkte = [[-15, -16, 3.2], [-2, -21, 2.6], [11, -17, 3], [-22, -6, 2.2], [20, -7, 2.4], [3, -11, 2]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${(r * 0.8).toFixed(1)}" fill="#fbf4e2"/>`).join('');
+  const ecke = (t) => `<path transform="${t}" d="M4,22 L4,4 L22,4 M9,14 Q9,9 14,9" fill="none" stroke="#c9a24e" stroke-width="1.6" stroke-linecap="round"/><circle transform="${t}" cx="4" cy="4" r="2" fill="#e8c46a"/>`;
+  return `<svg class="rs-logo-svg" viewBox="0 0 200 280" aria-hidden="true">
+<defs>
+ <radialGradient id="rsMond" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a5a4a"/><stop offset=".7" stop-color="#1c3226"/><stop offset="1" stop-color="#0e1a12"/></radialGradient>
+ <radialGradient id="rsSchein" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a6" stop-opacity="0"/></radialGradient>
+ <linearGradient id="rsHut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f05a3a"/><stop offset="1" stop-color="#a81e18"/></linearGradient>
+ <linearGradient id="rsStiel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfc4ac"/><stop offset=".4" stop-color="#fbf6e8"/><stop offset="1" stop-color="#bfb398"/></linearGradient>
+ <linearGradient id="rsGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".55" stop-color="#e8b85a"/><stop offset="1" stop-color="#b8782a"/></linearGradient>
+</defs>
+<rect x="9" y="9" width="182" height="262" rx="12" fill="none" stroke="#c9a24e" stroke-width="1.2" opacity=".7"/>
+<rect x="15" y="15" width="170" height="250" rx="9" fill="none" stroke="#c9a24e" stroke-width=".6" opacity=".45"/>
+${ecke('translate(12,12)')}${ecke('translate(188,12) scale(-1,1)')}${ecke('translate(12,268) scale(1,-1)')}${ecke('translate(188,268) scale(-1,-1)')}
+<g transform="translate(100,118)">
+ <circle r="70" fill="url(#rsSchein)"/>
+ <circle r="44" fill="url(#rsMond)" stroke="url(#rsGold)" stroke-width="2.4"/>
+ <circle r="38" fill="none" stroke="#c9a24e" stroke-width=".7" opacity=".6"/>
+ ${sterne}
+ <ellipse cx="0" cy="26" rx="22" ry="4" fill="#000" opacity=".35"/>
+ <path d="M-7,-3 C-8,8 -10,18 -12,26 L12,26 C10,18 8,8 7,-3Z" fill="url(#rsStiel)"/>
+ <path d="M-9,4 Q0,9 9,4 L11,8 Q0,13 -11,8Z" fill="#f6efdc" stroke="#cfc4ac" stroke-width=".5"/>
+ <path d="M-32,-2 C-32,-24 -16,-32 0,-32 C16,-32 32,-24 32,-2 Q0,3 -32,-2Z" fill="url(#rsHut)"/>
+ ${punkte}
+ <ellipse cx="-14" cy="-22" rx="7" ry="2.6" fill="#fff" opacity=".28" transform="rotate(-20 -14 -22)"/>
+ <path d="M-34,26 Q-22,20 -14,26 M14,26 Q24,19 34,26" stroke="#4f7a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+</g>
+<text x="100" y="206" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="27" letter-spacing="1.5" fill="url(#rsGold)">SHROOMLE</text>
+<path d="M58,218 L142,218" stroke="#c9a24e" stroke-width=".8" opacity=".7"/>
+<text x="100" y="234" text-anchor="middle" font-family="Nunito, system-ui, sans-serif" font-weight="800" font-size="8.5" letter-spacing="3" fill="#9fc48a">PILZATLAS</text>
+</svg>`;
+})();
+function rueckseite() {
+  return `<div class="rs-logo">${LOGO_RUECKSEITE}</div>`;
 }
 
 // Unentdeckte Karte: Silhouette, Grösse verrät die Seltenheit
@@ -81,6 +119,12 @@ export function leereKarteHTML(id) {
   const p = PILZ[id];
   const sel = SELTENHEIT[p.selten];
   return `<div class="karte leer sel-${p.selten}" style="--b:${sel.groesse}px;--selc:${sel.farbe}" data-id="${id}"><div class="k-dreh"><div class="k-flip"><div class="k-vorne"><div class="leer-innen"><div class="leer-bild">${kartenBild(id, 9).replace('class="pilz-svg"', 'class="pilz-svg silhouette"')}</div><b>#${String(p.nr).padStart(3, '0')}</b><span>${esc(sel.name)}</span><em>?</em></div></div></div></div></div>`;
+}
+
+// Kartengrösse für Lupe und Enthüllung: auf dem Desktop deutlich grösser, immer ganz sichtbar
+export function grosseKarte(platzOben = 110) {
+  const desktop = innerWidth >= 900;
+  return Math.round(Math.max(200, Math.min(desktop ? 520 : 340, (innerHeight - platzOben) / 1.4, innerWidth * (desktop ? 0.42 : 0.8))));
 }
 
 export function karteElement(id, eintrag, opts = {}) {

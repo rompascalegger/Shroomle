@@ -1,7 +1,7 @@
 // Ausrüstung kaufen, Gebiet wechseln, Einstellungen, Kochen am Lagerfeuer.
 import { PILZ } from '../pilze.js';
 import { S, zuruecksetzen } from '../state.js';
-import { AUSRUESTUNG, preis, GEBIETE, kochen, korbPlatz, mondInfo, genussWerte } from '../regeln.js';
+import { AUSRUESTUNG, preis, stufe, kaufen, GEBIETE, kochen, korbPlatz, mondInfo, genussWerte } from '../regeln.js';
 import { Sound, einstellen } from '../audio.js';
 import { gebietSetzen } from '../wald.js';
 import { pilzBild } from '../pilzart.js';
@@ -17,18 +17,21 @@ const ICONS = {
   myzel: '<svg viewBox="0 0 40 40"><path d="M20 20L6 10M20 20l14-8M20 20L8 32M20 20l12 12M20 20v-14M20 20l-14 4M20 20l14 6" stroke="#efe6d0" stroke-width="1.4" fill="none" opacity=".85"/><circle cx="20" cy="20" r="3" fill="#efe6d0"/></svg>',
 };
 
+let auswahlGebiet = null;
+
 export function ausruestungZeigen(container) {
   const s = S();
-  const karten = Object.entries(AUSRUESTUNG).map(([k, a]) => {
-    const st = s.ausruestung[k];
+  if (!auswahlGebiet || s.level < GEBIETE[auswahlGebiet].level) auswahlGebiet = s.gebiet;
+  const karte = (k, gebiet) => {
+    const a = AUSRUESTUNG[k];
+    const st = stufe(k, gebiet);
     const voll = st >= a.max;
-    const pr = preis(k);
+    const pr = preis(k, gebiet);
     return h('div', { class: 'ausr' + (voll ? ' voll' : '') }, [
       h('div', { class: 'ausr-icon', html: ICONS[a.icon] }),
       h('div', { class: 'ausr-text', html: `<b>${a.name}</b><span>${a.text}</span><span class="stufen">${'●'.repeat(st)}${'○'.repeat(a.max - st)}</span>` }),
       h('button', { class: 'btn haupt', disabled: voll || s.sporen < pr, html: voll ? 'Maximal' : `${SPOREN_ICON} ${pr}`, onclick: (e) => {
-        if (s.sporen < pr) return;
-        s.sporen -= pr; s.ausruestung[k]++;
+        if (!kaufen(k, gebiet)) return;
         Sound.quest();
         const r = e.currentTarget.getBoundingClientRect();
         sporenWolke(r.left + r.width / 2, r.top + r.height / 2);
@@ -36,19 +39,28 @@ export function ausruestungZeigen(container) {
         ausruestungZeigen(container);
       } }),
     ]);
-  });
+  };
+  const kurzStufen = (gk) => ['laterne', 'moos', 'myzel'].map((k) => `<i data-tip="${AUSRUESTUNG[k].name}">${{ laterne: '🏮', moos: '🌿', myzel: '🕸' }[k]}${stufe(k, gk)}</i>`).join('');
   const gebiete = Object.entries(GEBIETE).map(([k, g]) => {
     const frei = s.level >= g.level;
-    return h('button', { class: 'gebiet-karte g-' + k + (s.gebiet === k ? ' an' : '') + (frei ? '' : ' zu'), disabled: !frei, html: `<b>${g.name}</b><span>${frei ? g.text : `Ab Stufe ${g.level}`}</span>`, onclick: () => {
+    return h('button', { class: 'gebiet-karte g-' + k + (s.gebiet === k ? ' an' : '') + (frei ? '' : ' zu'), disabled: !frei, html: `<b>${g.name}</b><span>${frei ? g.text : `Ab Stufe ${g.level}`}</span>${frei ? `<span class="gebiet-ausr">${kurzStufen(k)}</span>` : ''}${s.gebiet === k ? '<em class="hier">Du bist hier</em>' : ''}`, onclick: () => {
       if (!frei || s.gebiet === k) return;
-      s.gebiet = k; Sound.rascheln(2); gebietSetzen(k); hudAktualisieren(); meldung(`Du wanderst in den <b>${g.name}</b>.`); ausruestungZeigen(container);
+      s.gebiet = k; auswahlGebiet = k; Sound.rascheln(2); gebietSetzen(k); hudAktualisieren(); meldung(`Du wanderst in den <b>${g.name}</b>.`); ausruestungZeigen(container);
     } });
   });
+  const wahl = h('div', { class: 'chips' }, Object.entries(GEBIETE).filter(([, g]) => s.level >= g.level).map(([k, g]) => h('button', {
+    class: 'chip' + (k === auswahlGebiet ? ' an' : ''), text: g.kurz + (k === s.gebiet ? ' (hier)' : ''),
+    onclick: () => { auswahlGebiet = k; Sound.klick(); ausruestungZeigen(container); },
+  })));
   const m = mondInfo();
   container.replaceChildren(
     h('div', { class: 'seite-kopf' }, [h('div', {}, [h('h2', { text: 'Ausrüstung & Gebiete' }), h('p', { class: 'leise', html: `Heute: <b>${m.name}</b>${m.bonus ? ' – ' + m.bonus : ''}` })])]),
     h('h3', { text: 'Gebiete' }), h('div', { class: 'gebiete' }, gebiete),
-    h('h3', { text: 'Ausrüstung' }), h('div', { class: 'ausr-liste' }, karten),
+    h('h3', { text: 'Persönliche Ausrüstung' }), h('div', { class: 'ausr-liste' }, [karte('korb', auswahlGebiet)]),
+    h('h3', { html: `Ausrüstung im Gebiet <span class="gold">${GEBIETE[auswahlGebiet].name}</span>` }),
+    h('p', { class: 'leise', text: 'Laterne, Moospolster und Myzelnetz wirken nur in dem Gebiet, in das du sie kaufst. In höheren Gebieten kosten sie etwas mehr.' }),
+    wahl,
+    h('div', { class: 'ausr-liste' }, ['laterne', 'moos', 'myzel'].map((k) => karte(k, auswahlGebiet))),
   );
 }
 
