@@ -21,7 +21,7 @@ let stand = null;
 export function laden() {
   try {
     const roh = localStorage.getItem(SCHLUESSEL);
-    if (roh) { stand = { ...neuerStand(), ...JSON.parse(roh) }; stand.stats = { ...neuerStand().stats, ...stand.stats }; stand.ausruestung = { ...neuerStand().ausruestung, ...stand.ausruestung }; return stand; }
+    if (roh) { stand = { ...neuerStand(), ...JSON.parse(roh) }; for (const e of Object.values(stand.funde)) if (!e.aus) e.aus = { normal: e.n }; stand.stats = { ...neuerStand().stats, ...stand.stats }; stand.ausruestung = { ...neuerStand().ausruestung, ...stand.ausruestung }; return stand; }
   } catch { /* neuer Stand */ }
   stand = neuerStand();
   return stand;

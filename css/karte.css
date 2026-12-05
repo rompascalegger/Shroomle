@@ -48,24 +48,67 @@
 .k-fuss { margin-top: auto; display: flex; justify-content: space-between; font: 800 3.2cqw/1 var(--f-ui); color: var(--kc); padding: 0 1cqw; letter-spacing: .03em; }
 .k-anz { color: #fff; }
 
-/* Glanz und Holo */
-.k-glanz, .k-holo, .k-mond, .k-stern { position: absolute; inset: 0; pointer-events: none; }
+/* Glanz und Holo-Ausführungen (Cardle-Engine) */
+.k-glanz, .k-holo, .k-rh, .k-secret { position: absolute; inset: 0; pointer-events: none; }
 .k-glanz { border-radius: inherit; z-index: 6; background: radial-gradient(farthest-corner circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .12) 24%, rgba(0, 0, 0, .3) 95%); mix-blend-mode: overlay; opacity: var(--glanz, 0); }
-.k-holo, .k-mond, .k-stern { display: none; }
-/* Mondschein (5 Funde): Rahmen und Hintergrund schimmern silbrig-blau */
-.ve-mond .k-mond, .ve-gluehen .k-mond, .ve-stern .k-mond { display: block; z-index: 1; background-image: repeating-linear-gradient(115deg, hsl(200 90% 75%) 0%, hsl(240 80% 80%) 6%, hsl(180 80% 75%) 12%, hsl(260 80% 82%) 18%, hsl(200 90% 75%) 24%), var(--glitzer); background-size: 400% 400%, 90px 90px; background-position: var(--px, 50%) var(--py, 50%), center; mix-blend-mode: color-dodge; filter: brightness(.55) contrast(1.4); opacity: calc(.3 + var(--glanz, 0) * .4); }
-.ve-mond .k-rahmen::before, .ve-gluehen .k-rahmen::before, .ve-stern .k-rahmen::before { content: ''; position: absolute; inset: 0; background-image: repeating-linear-gradient(115deg, hsl(200 100% 78%) 0%, hsl(250 100% 82%) 5%, hsl(170 100% 75%) 10%, hsl(200 100% 78%) 15%), var(--glitzer); background-size: 300% 300%, 70px 70px; background-position: var(--px, 50%) var(--py, 50%), center; mix-blend-mode: color-dodge; opacity: calc(.35 + var(--glanz, 0) * .4); }
-/* Glühend (15 Funde): Regenbogen über dem Bild */
-.ve-gluehen .k-holo, .ve-stern .k-holo { display: block; z-index: 2; background-image: repeating-linear-gradient(0deg, hsl(0 100% 62%) 0%, hsl(50 100% 60%) 5%, hsl(120 100% 58%) 10%, hsl(190 100% 60%) 15%, hsl(250 100% 66%) 20%, hsl(320 100% 64%) 25%, hsl(360 100% 62%) 30%), repeating-linear-gradient(133deg, #0e152e 0%, hsl(180 10% 60%) 3.8%, hsl(180 29% 70%) 4.5%, hsl(180 10% 60%) 5.2%, #0e152e 10%, #0e152e 12%), var(--glitzer); background-size: 200% 700%, 300% 100%, 110px 110px; background-position: 0 var(--py, 50%), var(--px, 50%) var(--py, 50%), center; background-blend-mode: hue, hard-light, normal; mix-blend-mode: color-dodge; filter: brightness(.6) contrast(1.6) saturate(1.2); opacity: calc(.45 + var(--glanz, 0) * .4); }
-/* Sternenstaub (40 Funde): Prisma über der ganzen Karte, Partikel */
-.ve-stern .k-stern { display: block; z-index: 5; border-radius: inherit; background-image: conic-gradient(from calc(var(--dx, 0) * 220deg) at var(--px, 50%) var(--py, 50%), #ff9ad2, #8affef, #ffe98a, #a99cff, #ff9ad2), var(--glitzer); background-size: 100% 100%, 64px 64px; mix-blend-mode: color-dodge; filter: brightness(.55) contrast(1.6) saturate(1.3); opacity: calc(.3 + var(--glanz, 0) * .45); }
-.ve-stern .k-vorne::after { content: ''; position: absolute; inset: 0; z-index: 7; pointer-events: none; background-image: var(--glitzer); background-size: 140px 140px; mix-blend-mode: screen; opacity: .55; animation: partikel 7s linear infinite; }
+.k-holo, .k-rh, .k-secret { display: none; }
+.k-marke { position: absolute; right: 2cqw; bottom: 2cqw; z-index: 4; min-width: 8cqw; height: 7cqw; padding: 0 1.6cqw; border-radius: 3.5cqw; display: grid; place-items: center; font: 900 3.6cqw/1 var(--f-ui); color: #fff; background: rgba(8, 10, 14, .78); border: .45cqw solid rgba(255, 255, 255, .7); }
+.holo-holo .k-marke { border-color: #c27aff; background: linear-gradient(135deg, rgba(255, 122, 122, .5), rgba(122, 216, 255, .5), rgba(194, 122, 255, .5)), rgba(10, 8, 20, .7); }
+.holo-secret .k-marke { border-color: #ff5fd2; background: conic-gradient(rgba(255, 95, 210, .6), rgba(95, 255, 240, .6), rgba(255, 225, 77, .6), rgba(255, 95, 210, .6)), rgba(10, 8, 20, .6); }
+.holo-ghost .k-marke { border-color: #fff; color: #1a1030; background: linear-gradient(135deg, #ffffff, #cfe3ff, #f3d9ff); }
+.k-pips { display: flex; gap: 1cqw; align-items: center; }
+.k-pips i, .pip { display: inline-block; width: 2.6cqw; height: 2.6cqw; min-width: 6px; min-height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .15); }
+.k-pips i.hat.p-reverse, .pip.p-reverse { background: linear-gradient(135deg, #dfe8f2, #9ab8e0); }
+.k-pips i.hat.p-holo, .pip.p-holo { background: conic-gradient(#ff7a7a, #ffe14d, #7aff9a, #7ad8ff, #c27aff, #ff7a7a); }
+.k-pips i.hat.p-secret, .pip.p-secret { background: conic-gradient(#ff5fd2, #5ffff0, #ffe14d, #8a7cff, #ff5fd2); box-shadow: 0 0 1.5cqw #ff5fd2; }
+.k-pips i.hat.p-ghost, .pip.p-ghost { background: radial-gradient(circle, #fff, #cfe3ff); box-shadow: 0 0 1.5cqw #fff; }
+
+/* Reverse Holo: Hintergrund und Rahmen schimmern, der Pilz nicht */
+.holo-reverse .k-rh { display: block; z-index: 0;
+  background-image: repeating-linear-gradient(115deg, hsl(0 100% 72%) 0%, hsl(55 100% 70%) 4%, hsl(130 100% 70%) 8%, hsl(190 100% 70%) 12%, hsl(250 100% 72%) 16%, hsl(310 100% 72%) 20%, hsl(360 100% 72%) 24%), var(--glitzer);
+  background-size: 400% 400%, 90px 90px; background-position: var(--px, 50%) var(--py, 50%), center;
+  mix-blend-mode: color-dodge; filter: brightness(.65) contrast(1.5) saturate(.9); opacity: calc(.4 + var(--glanz, 0) * .45); }
+.holo-reverse .k-rahmen::before, .holo-secret .k-rahmen::before { content: ''; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(115deg, hsl(0 100% 72%) 0%, hsl(55 100% 70%) 4%, hsl(130 100% 70%) 8%, hsl(190 100% 70%) 12%, hsl(250 100% 72%) 16%, hsl(310 100% 72%) 20%, hsl(360 100% 72%) 24%), var(--glitzer);
+  background-size: 300% 300%, 70px 70px; background-position: var(--px, 50%) var(--py, 50%), center; mix-blend-mode: color-dodge; opacity: calc(.35 + var(--glanz, 0) * .4); }
+.holo-reverse .k-panel, .holo-secret .k-panel { background: repeating-linear-gradient(115deg, hsl(0 70% 50% / .09) 0%, hsl(120 70% 50% / .09) 8%, hsl(240 70% 50% / .09) 16%, hsl(360 70% 50% / .09) 24%) var(--px, 50%) var(--py, 50%) / 400% 400%, radial-gradient(120% 60% at 50% 0%, rgba(120, 150, 210, .22), transparent 70%), linear-gradient(180deg, #16201e, #0b110f); }
+.k-bild-inhalt { z-index: 1; }
+
+/* Holo: Regenbogen über dem Bild */
+.holo-holo .k-holo, .holo-secret .k-holo { display: block; z-index: 2;
+  background-image: repeating-linear-gradient(0deg, hsl(0 100% 62%) 0%, hsl(50 100% 60%) 5%, hsl(120 100% 58%) 10%, hsl(190 100% 60%) 15%, hsl(250 100% 66%) 20%, hsl(320 100% 64%) 25%, hsl(360 100% 62%) 30%), repeating-linear-gradient(133deg, #0e152e 0%, hsl(180 10% 60%) 3.8%, hsl(180 29% 70%) 4.5%, hsl(180 10% 60%) 5.2%, #0e152e 10%, #0e152e 12%), var(--glitzer);
+  background-size: 200% 700%, 300% 100%, 110px 110px; background-position: 0 var(--py, 50%), var(--px, 50%) var(--py, 50%), center;
+  background-blend-mode: hue, hard-light, normal; mix-blend-mode: color-dodge; filter: brightness(.62) contrast(1.7) saturate(1.25); opacity: calc(.5 + var(--glanz, 0) * .4); }
+
+/* Secret Rare: Prisma über der ganzen Karte, Tiefe, Partikel */
+.holo-secret .k-bild-inhalt { transform: translate(calc(var(--dx, 0) * -10%), calc(var(--dy, 0) * -8%)); }
+.holo-secret .k-secret { display: block; z-index: 5; border-radius: inherit;
+  background-image: conic-gradient(from calc(var(--dx, 0) * 220deg) at var(--px, 50%) var(--py, 50%), #ff5fd2, #5ffff0, #ffe14d, #8a7cff, #ff5fd2), var(--glitzer);
+  background-size: 100% 100%, 64px 64px; background-position: center, calc(var(--px, 50%) * .3) calc(var(--py, 50%) * .3);
+  mix-blend-mode: color-dodge; filter: brightness(.55) contrast(1.6) saturate(1.3); opacity: calc(.32 + var(--glanz, 0) * .45); }
+.holo-secret .k-vorne::after { content: ''; position: absolute; inset: 0; z-index: 7; pointer-events: none; background-image: var(--glitzer); background-size: 140px 140px; mix-blend-mode: screen; opacity: .55; animation: partikel 7s linear infinite; -webkit-mask-image: radial-gradient(circle at var(--px, 50%) var(--py, 50%), #000 0%, transparent 60%); mask-image: radial-gradient(circle at var(--px, 50%) var(--py, 50%), #000 0%, transparent 60%); }
 @keyframes partikel { to { background-position: 0 -280px; } }
-/* Leuchtende Variante */
-.karte.leuchtend .k-bild { background: radial-gradient(60% 50% at 50% 55%, rgba(110, 255, 225, .35), transparent 70%), radial-gradient(70% 55% at 50% 30%, #1a3a44, #0a1418 70%); }
-.karte.leuchtend .k-bild-inhalt svg { filter: drop-shadow(0 0 3cqw rgba(120, 255, 230, .9)) saturate(1.2) brightness(1.1); }
-.karte.leuchtend .k-vorne { box-shadow: 0 0 0 .5cqw #8affe6, 0 0 6cqw rgba(120, 255, 230, .7), 0 2cqw 6cqw rgba(0, 0, 0, .5); }
-.karte.leuchtend .k-name::after { content: ' ✦'; color: #8affe6; }
+.holo-secret .k-rahmen { filter: saturate(1.5) hue-rotate(calc(var(--dx, 0) * 120deg)); }
+.holo-secret .k-vorne { box-shadow: 0 0 0 .4cqw #ff9ae0, 0 0 5cqw rgba(255, 95, 210, .55), 0 2cqw 6cqw rgba(0, 0, 0, .5); }
+
+/* Ghost Rare: blass, durchscheinend, der Pilz als schimmerndes Geisterbild */
+.holo-ghost .k-panel { background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .22) calc(var(--px, 50%) - 10%), rgba(200, 225, 255, .3) var(--px, 50%), rgba(255, 220, 255, .18) calc(var(--px, 50%) + 8%), rgba(255, 255, 255, 0) 80%), linear-gradient(180deg, rgba(225, 235, 250, .2), rgba(160, 175, 205, .12)), linear-gradient(180deg, #2a2f45, #171a2b); }
+.holo-ghost .k-rahmen { background: linear-gradient(135deg, #dfe8f5, #ffffff 25%, #b8c6da 45%, #ffffff 60%, #c9d4e6 80%, #f2f6fb); filter: saturate(.6); }
+.holo-ghost .k-rahmen::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(110deg, hsl(0 100% 85%) 0%, hsl(60 100% 85%) 3%, hsl(140 100% 85%) 6%, hsl(200 100% 88%) 9%, hsl(270 100% 88%) 12%, hsl(330 100% 88%) 15%, hsl(360 100% 85%) 18%) var(--px, 50%) var(--py, 50%) / 300% 300%; mix-blend-mode: soft-light; opacity: calc(.4 + var(--glanz, 0) * .5); }
+.holo-ghost .k-bild { background: radial-gradient(70% 55% at 50% 40%, #4a5470, #1c2030 70%); }
+.holo-ghost .k-bild-inhalt svg { opacity: .85; filter: saturate(.2) brightness(1.25) drop-shadow(5px -4px 0 rgba(200, 230, 255, .45)) drop-shadow(-5px 4px 0 rgba(255, 205, 255, .35)) drop-shadow(0 0 8px rgba(220, 240, 255, .9)); animation: geist 4s ease-in-out infinite; }
+@keyframes geist { 50% { opacity: .62; transform: translateY(-2%); } }
+.holo-ghost .k-holo { display: block; z-index: 2; background-image: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, .75) calc(var(--px, 50%) - 6%), rgba(190, 225, 255, .8) var(--px, 50%), rgba(255, 215, 255, .7) calc(var(--px, 50%) + 6%), transparent 75%), repeating-linear-gradient(0deg, rgba(255, 255, 255, .12) 0 1px, transparent 1px 4px), var(--glitzer); background-size: 100% 100%, 100% 100%, 90px 90px; mix-blend-mode: overlay; opacity: calc(.55 + var(--glanz, 0) * .45); }
+.holo-ghost .k-secret { display: block; z-index: 5; border-radius: inherit; background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, .45), rgba(200, 220, 255, .12) 35%, transparent 65%); mix-blend-mode: screen; opacity: calc(.3 + var(--glanz, 0) * .6); }
+.holo-ghost .k-name { text-shadow: 0 0 8px rgba(220, 240, 255, .9); }
+.holo-ghost .k-vorne { box-shadow: 0 0 0 .4cqw #fff, 0 0 6cqw rgba(220, 240, 255, .7), 0 2cqw 6cqw rgba(0, 0, 0, .5); }
+
+/* Noch nicht gefundene Ausführung */
+.karte.gesperrt .k-vorne > *:not(.k-schloss) { filter: grayscale(1) brightness(.45); }
+.k-schloss { position: absolute; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5cqw; color: #fff; text-align: center; background: radial-gradient(circle, rgba(0, 0, 0, .25), rgba(0, 0, 0, .6)); }
+.k-schloss b { font-size: 14cqw; }
+.k-schloss span { font: 700 6cqw/1 var(--f-display); }
+.k-schloss small { font: 700 3.6cqw/1 var(--f-ui); color: #cfd6c8; }
 
 /* Rückseite */
 .k-hinten { background: var(--glitzer) center / 120px 120px, radial-gradient(circle at 50% 45%, #1e3326, #0c160f 62%, #060b08); border: 3cqw solid #1a2a1e; }
@@ -86,4 +129,4 @@
 .leer-innen em { font: 700 14cqw/1 var(--f-display); font-style: normal; color: color-mix(in srgb, var(--selc) 60%, transparent); }
 .leer-innen span { color: var(--selc); opacity: .8; }
 
-@media (prefers-reduced-motion: reduce) { .sel-6 .k-rahmen, .ve-stern .k-vorne::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sel-6 .k-rahmen, .holo-secret .k-vorne::after, .holo-ghost .k-bild-inhalt svg { animation: none; } }

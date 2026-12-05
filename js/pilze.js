@@ -3,6 +3,7 @@
 // ess: e = essbar, u = ungeniessbar, g = giftig, t = tödlich giftig. wert: Speisewert 1–5 (nur bei e).
 // selten: 1 sehr häufig … 6 sehr selten. monate: [von, bis]. lr: Lebensräume (laub, nadel, wiese, totholz).
 // v: Bauplan für die Vektorzeichnung (siehe pilzart.js).
+import { P2 } from './pilze2.js';
 
 export const SELTENHEIT = [
   null,
@@ -24,8 +25,12 @@ export const ESS = {
 export const LEBENSRAUM = {
   laub: 'Laubwald',
   nadel: 'Nadelwald',
-  wiese: 'Wiese & Waldrand',
+  wiese: 'Wiese & Weide',
   totholz: 'Totholz & Baumstümpfe',
+  park: 'Park, Garten & Wegrand',
+  auwald: 'Auwald & Bachufer',
+  moor: 'Moor & Heide',
+  berg: 'Bergwald & Alpweide',
 };
 
 export const MONATE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
@@ -541,7 +546,16 @@ const P = [
   },
 ];
 
-export const PILZE = P.map((p, i) => ({ ...p, nr: i + 1 }));
+// Lebensräume der ersten 50 Arten um die neuen Gebiete ergänzt
+const ERGAENZT = {
+  fliegenpilz: ['moor', 'berg'], 'kegelhuetiger-knollenblaetterpilz': ['berg'], steinpilz: ['berg'], maronenroehrling: ['berg'], pfifferling: ['berg'],
+  birkenpilz: ['moor'], birkenreizker: ['moor'], speitaeubling: ['moor'], 'kahler-krempling': ['moor'], kartoffelbovist: ['moor'], zunderschwamm: ['moor'],
+  parasol: ['park'], schopftintling: ['park'], karbolchampignon: ['park'], nelkenschwindling: ['park'], stinkmorchel: ['park'], hallimasch: ['park'],
+  judasohr: ['auwald', 'park'], speisemorchel: ['auwald'], schwefelporling: ['auwald', 'park'], austernseitling: ['auwald'], fruehjahrslorchel: ['berg'], butterpilz: ['moor'],
+};
+for (const p of P) if (ERGAENZT[p.id]) p.lr = [...p.lr, ...ERGAENZT[p.id]];
+
+export const PILZE = [...P, ...P2].map((p, i) => ({ ...p, nr: i + 1 }));
 export const PILZ = Object.fromEntries(PILZE.map((p) => [p.id, p]));
 
 export function inSaison(p, monat) {

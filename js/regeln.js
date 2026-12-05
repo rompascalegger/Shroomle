@@ -4,9 +4,13 @@ import { S } from './state.js';
 
 export const GEBIETE = {
   laub: { name: 'Buchen-Eichenwald', kurz: 'Laubwald', level: 1, lr: 'laub', text: 'Alte Buchen, Eichen und Birken. Hier wachsen Wulstlinge, Täublinge und Röhrlinge.' },
-  nadel: { name: 'Fichten- und Kiefernwald', kurz: 'Nadelwald', level: 3, lr: 'nadel', text: 'Moospolster unter dunklen Fichten. Heimat von Maronen, Steinpilz und Pfifferling.' },
-  wiese: { name: 'Mondwiese am Waldrand', kurz: 'Wiese', level: 5, lr: 'wiese', text: 'Offene Weiden mit Hexenringen. Champignons, Boviste und Parasole.' },
-  totholz: { name: 'Urwald mit Totholz', kurz: 'Totholz', level: 7, lr: 'totholz', text: 'Umgestürzte Stämme und Baumstümpfe. Büschelpilze, Porlinge und Raritäten.' },
+  nadel: { name: 'Fichten- und Kiefernwald', kurz: 'Nadelwald', level: 2, lr: 'nadel', text: 'Moospolster unter dunklen Fichten. Heimat von Maronen, Steinpilz und Pfifferling.' },
+  wiese: { name: 'Mondwiese', kurz: 'Wiese', level: 4, lr: 'wiese', text: 'Ungedüngte Weiden mit Hexenringen. Champignons, Saftlinge und Boviste.' },
+  totholz: { name: 'Urwald mit Totholz', kurz: 'Totholz', level: 6, lr: 'totholz', text: 'Umgestürzte Stämme und Baumstümpfe. Büschelpilze, Porlinge und Raritäten.' },
+  park: { name: 'Schlosspark', kurz: 'Park', level: 8, lr: 'park', text: 'Laternen, Rasen und Rindenmulch. Schirmlinge, Tintlinge und Gartenpilze.' },
+  auwald: { name: 'Auwald am Bach', kurz: 'Auwald', level: 10, lr: 'auwald', text: 'Weiden und Pappeln am Wasser. Morcheln im Frühling, Seitlinge und Porlinge.' },
+  moor: { name: 'Hochmoor', kurz: 'Moor', level: 12, lr: 'moor', text: 'Torfmoos, Wollgras und Moorbirken. Raufüsse, Täublinge und Moorspezialisten.' },
+  berg: { name: 'Bergwald an der Waldgrenze', kurz: 'Bergwald', level: 14, lr: 'berg', text: 'Lärchen, Zirben und Alpweiden. Schmierröhrlinge und alpine Raritäten.' },
 };
 
 // ---------- Mond (echte Mondphase) ----------
@@ -50,7 +54,7 @@ export const HINWEIS_PREIS = 12;
 // ---------- Stufen ----------
 export const RAENGE = ['Spore', 'Keimling', 'Myzelfaden', 'Hexenring', 'Fruchtkörper', 'Pilzfreund·in', 'Lamellenleser·in', 'Röhrenkenner·in', 'Mondsammler·in', 'Waldgeist', 'Pilzberater·in', 'Mykologe·in', 'Hüter·in des Waldes'];
 export const rang = (l) => RAENGE[Math.min(RAENGE.length - 1, l - 1)];
-export const xpFuer = (l) => Math.round(70 * l ** 1.5);
+export const xpFuer = (l) => Math.round(55 * l ** 1.3);
 export function xpGeben(menge) {
   const s = S();
   s.xp += menge;

@@ -3,7 +3,7 @@ import { PILZE, PILZ, SELTENHEIT, ESS, LEBENSRAUM, MONATE, inSaison } from '../p
 import { pilzBild } from '../pilzart.js';
 import { S } from '../state.js';
 import { monat } from '../regeln.js';
-import { esc, essIcon, sterneHTML } from '../karte.js';
+import { esc, essIcon, sterneHTML, AUS } from '../karte.js';
 import { h } from './dom.js';
 import { Sound } from '../audio.js';
 
@@ -73,7 +73,7 @@ export function lexikonZeigen(container, id = null) {
         </dl></section>
         <section><h4>Saison</h4><div class="kalender">${kal}</div></section>
         <section><h4>Wissenswert</h4><p>${esc(p.info)}</p></section>
-        <section class="lex-eigen"><h4>Deine Funde</h4><p><b>${e.n}</b> gefunden · <b>${e.richtig}</b> richtig bestimmt · <b>${e.leuchtend}</b> leuchtend</p></section>
+        <section class="lex-eigen"><h4>Deine Funde</h4><p><b>${e.n}</b> gefunden · <b>${e.richtig}</b> richtig bestimmt · <b>${e.leuchtend}</b> leuchtend · Ausführungen: ${Object.entries(e.aus || {}).filter(([, v]) => v).map(([k, v]) => `${AUS[k].name} ×${v}`).join(', ')}</p></section>
       </div>
       <p class="hinweis-recht">Shroomle ist ein Lernspiel und ersetzt keine Pilzkontrolle. Iss nie einen Pilz, den eine Fachperson nicht geprüft hat.</p>`;
     detail.querySelectorAll('.doppel[data-id]').forEach((b) => b.addEventListener('click', () => { auswahl = b.dataset.id; Sound.klick(); lexikonZeigen(container); }));

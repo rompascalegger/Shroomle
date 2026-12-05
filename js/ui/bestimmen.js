@@ -6,7 +6,7 @@ import { bewerten, korbPlatz, HINWEIS_PREIS, GEBIETE } from '../regeln.js';
 import { Sound } from '../audio.js';
 import { pilzEntfernen } from '../wald.js';
 import { h, dialog, meldung } from './dom.js';
-import { essIcon, sterneHTML, esc, veredelung, naechsteVeredelung } from '../karte.js';
+import { essIcon, sterneHTML, esc, AUS, einsVon } from '../karte.js';
 import { hudAktualisieren, sporenGeben, erfahrung, fundEintragen, ereignis, belohnungsEffekt, SPOREN_ICON } from '../spiel.js';
 import { zeremonie } from './zeremonie.js';
 
@@ -21,6 +21,13 @@ function unterseiteText(p) {
   if (v.typ === 'phallus') return 'Schleimiger Kopf auf schwammigem Stiel';
   if (v.typ === 'stachelbart') return 'Lange, hängende Stacheln';
   if (v.typ === 'ohr') return 'Glatte, geaderte Innenseite, gallertig';
+  if (v.typ === 'eichhase') return 'Viele Hütchen mit weissen Poren';
+  if (v.typ === 'keule') return 'Keine Unterseite – eine glatte Keule';
+  if (v.typ === 'koralle') return 'Korallenartig verzweigte Äste';
+  if (v.typ === 'erdstern') return 'Sternförmige Lappen um eine Sporenkugel';
+  if (v.typ === 'becher') return 'Glatte Innenseite einer Schale';
+  if (v.typ === 'gallert') return 'Gallertig, hirnartig gefaltet';
+  if (v.typ === 'teuerling') return 'Becher mit kleinen „Eiern“ darin';
   let t = UNTEN_NAME[v.unten.typ] || 'Lamellen';
   if (v.unten.gegabelt) t += ', mehrfach gegabelt';
   if (v.unten.entfernt) t += ', entfernt stehend';
@@ -30,7 +37,7 @@ function unterseiteText(p) {
 }
 function basisText(p) {
   const s = p.v.stiel;
-  if (!s) return { 'bovist': 'Kein Stiel, nur ein Myzelstrang', 'phallus': 'Ein gallertiges „Hexenei“ als Scheide', 'morchel': 'Weisslicher, körniger, hohler Stiel', 'lorchel': 'Kurzer, gefurchter, weisslicher Stiel' }[p.v.typ] || 'Wächst direkt am Holz';
+  if (!s) return { 'erdstern': 'Kein Stiel, die Lappen liegen auf dem Boden', 'eichhase': 'Ein gemeinsamer, verzweigter Strunk', 'koralle': 'Dicker, weisslicher Strunk', 'keule': 'Keine Knolle, kein Ring', 'becher': 'Sitzt direkt auf Boden oder Holz', 'bovist': 'Kein Stiel, nur ein Myzelstrang', 'phallus': 'Ein gallertiges „Hexenei“ als Scheide', 'morchel': 'Weisslicher, körniger, hohler Stiel', 'lorchel': 'Kurzer, gefurchter, weisslicher Stiel' }[p.v.typ] || 'Wächst direkt am Holz';
   const ring = s.ring ? ({ haengend: 'hängender Ring', manschette: 'Manschettenring', doppelt: 'dicker, beweglicher Ring' }[s.ring.typ] + (s.ring.gerieft ? ' (oben gerieft)' : '')) : 'kein Ring';
   const basis = { knolle: 'knollige Basis', gerandet: 'gerandete Knolle', warzenringe: 'Knolle mit warzigen Gürteln', scheide: 'häutige, sackartige Scheide (Volva)' }[s.basis] || 'Basis ohne Knolle';
   return `${basis}, ${ring}`;
@@ -79,7 +86,21 @@ export function bestimmen(pilz) {
     hinweisBtn.disabled = true;
   } });
   const unten = h('div', { class: 'best-unten' }, [hinweisBtn, h('button', { class: 'btn leise-btn', text: 'Stehen lassen', onclick: () => d.zu() })]);
+  // Kennerfrage: freiwillig VOR dem Aufdecken. Immer mit „Noch nicht entdeckt“, damit sie nichts verrät.
+  let artWahl = null;
+  const kennerBonus = 10 + p.selten * 8;
+  let kenner = null;
+  const optionen = kannPfluecken ? kennerOptionen(p) : [];
+  if (optionen.length >= 2) {
+    const knoepfe = [...optionen, 'neu'].map((o) => h('button', { class: 'chip kenner-chip' + (o === 'neu' ? ' neu' : ''), text: o === 'neu' ? 'Noch nicht entdeckt' : PILZ[o].name, onclick: (ev) => {
+      artWahl = artWahl === o ? null : o;
+      knoepfe.forEach((b) => b.classList.toggle('an', b === ev.currentTarget && artWahl !== null));
+      Sound.klick();
+    } }));
+    kenner = h('div', { class: 'kenner' }, [h('div', { class: 'kenner-titel', html: `Kennerfrage (freiwillig): Welche Art ist es? <span class="preis">${SPOREN_ICON}+${kennerBonus}</span>` }), h('div', { class: 'kenner-knoepfe' }, knoepfe)]);
+  }
   seite.append(kopf, h('p', { class: 'best-tipp', html: 'Untersuche den Pilz mit den Werkzeugen. Die Stielbasis steckt oft im Laub!' }), befunde,
+    ...(kenner ? [kenner] : []),
     h('div', { class: 'frage', text: kannPfluecken ? 'Wie schätzt du ihn ein?' : 'Noch zu klein – lass ihn wachsen.' }), wahl, unten);
 
   let nachSchliessen = null;
@@ -130,7 +151,16 @@ export function bestimmen(pilz) {
     if (t.praechtig !== 1) zeilen.push(t.praechtig > 1 ? 'Prächtiges Exemplar ×1,25' : 'Junges Exemplar ×0,7');
     if (t.giftBonus > 1) zeilen.push('Tödlichen Pilz erkannt ×1,5');
     if (t.leucht > 1) zeilen.push('Leuchtender Fund ×3');
-    const ve = veredelung(fund.eintrag.n), nv = naechsteVeredelung(fund.eintrag.n);
+    // Kennerfrage auswerten
+    let kennerText = '';
+    if (artWahl) {
+      const treffer = artWahl === p.id || (artWahl === 'neu' && !kannteArt);
+      if (treffer) { kennerText = `<div class="okbox">Kennerfrage richtig – ${artWahl === 'neu' ? 'eine neue Art' : esc(p.name)}! ${SPOREN_ICON}+${kennerBonus}</div>`; s.stats.artRichtig++; ereignis('art'); setTimeout(() => { sporenGeben(kennerBonus, r); erfahrung(5); Sound.richtig(s.serie + 3); }, 500); }
+      else kennerText = `<div class="warnbox">Kennerfrage: Du hast auf ${artWahl === 'neu' ? '„noch nicht entdeckt“' : esc(PILZ[artWahl].name)} getippt – es war ${kannteArt ? 'eine Art aus deinem Atlas' : 'eine neue Art'}.</div>`;
+    }
+    const ai = fund.ausInfo;
+    if (ai.bonus) setTimeout(() => sporenGeben(ai.bonus, r), 800);
+    const ausText = `Ausführung: <b class="aus-text aus-${fund.aus}">${ai.name}</b>${fund.neueAus || (fund.neu && fund.aus !== 'normal') ? ' <b class="neu">neu!</b>' : ''}${ai.bonus ? ` · ${SPOREN_ICON}+${ai.bonus}` : ''}`;
     seite.innerHTML = '';
     seite.append(
       h('div', { class: `ergebnis e-${erg.urteil}`, html: `<div class="erg-titel">${titel}</div>
@@ -139,24 +169,13 @@ export function bestimmen(pilz) {
         <p class="erg-hinweis">${esc(p.hinweis)}</p>
         ${p.ess === 'g' || p.ess === 't' ? `<p class="erg-gift">☠ ${esc(p.gift)}</p>` : ''}
         ${korbText}
+        ${kennerText}
         <div class="erg-lohn"><span class="gross">${SPOREN_ICON} +${erg.sporen}</span><span>+${erg.xp} EP</span></div>
         <div class="erg-teile">${zeilen.join(' · ')}</div>
-        <div class="erg-fund">${fund.neu ? '<b class="neu">Neue Art für deinen Atlas!</b>' : `Fund Nr. ${fund.eintrag.n} · Karte: ${ve.name}${nv ? ` · noch ${nv.ab - fund.eintrag.n} bis ${nv.name}` : ''}`}</div>` }),
+        <div class="erg-fund">${fund.neu ? '<b class="neu">Neue Art für deinen Atlas!</b> · ' : `Fund Nr. ${fund.eintrag.n} · `}${ausText}</div>` }),
     );
     const weiter = h('button', { class: 'btn haupt', text: 'Weiter', onclick: () => d.zu() });
     nachSchliessen = abschliessen;
-    // Kennerfrage: Art benennen (nur bei bekannten Arten)
-    if (kannteArt && erg.urteil !== 'falsch') {
-      const optionen = kennerOptionen(p);
-      const box = h('div', { class: 'kenner' }, [h('div', { class: 'kenner-titel', html: `Kennerfrage: Welche Art ist es? <span class="preis">${SPOREN_ICON}+${10 + p.selten * 8}</span>` })]);
-      const knoepfe = optionen.map((o) => h('button', { class: 'btn kenner-btn', text: PILZ[o].name, onclick: (ev) => {
-        knoepfe.forEach((b) => { b.disabled = true; });
-        if (o === p.id) { ev.currentTarget.classList.add('ok'); Sound.richtig(s.serie + 3); const bonus = 10 + p.selten * 8; sporenGeben(bonus, ev.currentTarget.getBoundingClientRect()); s.stats.artRichtig++; ereignis('art'); erfahrung(5); }
-        else { ev.currentTarget.classList.add('nein'); knoepfe.find((b) => b.textContent === p.name)?.classList.add('ok'); Sound.knapp(); }
-      } }));
-      box.append(h('div', { class: 'kenner-knoepfe' }, knoepfe));
-      seite.querySelector('.ergebnis').after(box);
-    }
     seite.append(weiter);
     // Auflösung auf der Bühne: Laub weg, Name erscheint
     pilzEl.classList.add('freigelegt', 'geloest');
@@ -164,9 +183,9 @@ export function bestimmen(pilz) {
 
     async function abschliessen() {
       if (korbFlug) Sound.korb();
-      if (fund.neu) await zeremonie({ titel: 'Neue Art entdeckt!', unter: `${esc(p.name)} · <span style="color:${sel.farbe}">${sel.name}</span>`, text: `Nr. ${p.nr} von ${PILZE.length} im Pilzatlas`, karte: { id: p.id, eintrag: fund.eintrag, leuchtend: pilz.leuchtend }, farbe: sel.farbe, selten: p.selten, klasse: 'neu' });
-      else if (fund.veredelt) await zeremonie({ titel: `${fund.veredelt.name}-Karte!`, unter: esc(p.name), text: `${fund.eintrag.n} Funde – deine Karte wurde veredelt.`, karte: { id: p.id, eintrag: fund.eintrag }, farbe: sel.farbe, selten: p.selten + 1, klasse: 'veredelt' });
-      else if (pilz.leuchtend && (fund.eintrag.leuchtend === 1)) await zeremonie({ titel: 'Leuchtende Variante!', unter: esc(p.name), text: 'Eine seltene, biolumineszente Form – jetzt in deinem Atlas.', karte: { id: p.id, eintrag: fund.eintrag, leuchtend: true }, farbe: '#7affe6', selten: 6, klasse: 'leuchtend' });
+      const ausFarbe = { reverse: '#cfe4ff', holo: '#e2a8ff', secret: '#ff8ad8', ghost: '#ffffff' }[fund.aus];
+      if (fund.neu) await zeremonie({ titel: 'Neue Art entdeckt!', unter: `${esc(p.name)} · <span style="color:${sel.farbe}">${sel.name}</span>${fund.aus !== 'normal' ? ` · <span style="color:${ausFarbe}">${ai.name}</span>` : ''}`, text: `Nr. ${p.nr} von ${PILZE.length} im Pilzatlas`, karte: { id: p.id, eintrag: fund.eintrag, aus: fund.aus }, farbe: fund.aus !== 'normal' ? ausFarbe : sel.farbe, selten: p.selten + ai.rang, klasse: 'neu' });
+      else if (fund.neueAus) { Sound.holo(fund.aus); await zeremonie({ titel: `${ai.name}!`, unter: esc(p.name), text: `Neue Ausführung für deinen Atlas · Chance ${einsVon(ai.p)} pro Fund`, karte: { id: p.id, eintrag: fund.eintrag, aus: fund.aus }, farbe: ausFarbe, selten: 3 + ai.rang, klasse: 'aus-' + fund.aus }); }
     }
   }
 }
@@ -183,13 +202,16 @@ function sporenFarbe(t) {
   return '#f4f2ea';
 }
 
+// Drei Namen aus dem eigenen Atlas (falls die Art bekannt ist, ist sie dabei), dazu immer „Noch nicht entdeckt“
 function kennerOptionen(p) {
   const s = S();
-  const set = new Set([p.id]);
-  for (const d of p.doppel) if (set.size < 3) set.add(d);
-  const bekannte = Object.keys(s.funde).filter((id) => !set.has(id));
-  const gleich = PILZE.filter((x) => x.v.typ === p.v.typ && !set.has(x.id)).map((x) => x.id);
-  const pool = [...gleich, ...bekannte, ...PILZE.map((x) => x.id)];
-  while (set.size < 3) set.add(pool[Math.floor(Math.random() * Math.min(pool.length, 12))]);
+  const bekannt = Object.keys(s.funde);
+  if (bekannt.length < 2) return [];
+  const set = new Set();
+  if (s.funde[p.id]) set.add(p.id);
+  for (const d of p.doppel) if (s.funde[d] && set.size < 3) set.add(d);
+  const gleich = bekannt.filter((id) => PILZ[id].v.typ === p.v.typ && !set.has(id)).sort(() => Math.random() - 0.5);
+  const rest = bekannt.filter((id) => !set.has(id)).sort(() => Math.random() - 0.5);
+  for (const id of [...gleich, ...rest]) { if (set.size >= 3) break; set.add(id); }
   return [...set].sort(() => Math.random() - 0.5);
 }

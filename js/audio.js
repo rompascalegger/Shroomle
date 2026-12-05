@@ -98,31 +98,27 @@ let atmoLaeuft = false;
 function starteAtmosphaere() {
   if (atmoLaeuft || !ctx) return;
   atmoLaeuft = true;
-  // Wind in den Wipfeln: braunes Rauschen durch Tiefpass, langsam pulsierend
-  for (const [f, gain, rate, pan] of [[320, 0.22, 0.07, -0.4], [520, 0.12, 0.11, 0.5]]) {
-    const src = ctx.createBufferSource(); src.buffer = braun; src.loop = true;
-    const fil = ctx.createBiquadFilter(); fil.type = 'lowpass'; fil.frequency.value = f; fil.Q.value = 0.6;
-    const g = ctx.createGain(); g.gain.value = gain;
-    const lfo = ctx.createOscillator(); lfo.frequency.value = rate;
-    const lg = ctx.createGain(); lg.gain.value = gain * 0.8;
-    lfo.connect(lg).connect(g.gain);
-    const lfo2 = ctx.createOscillator(); lfo2.frequency.value = rate * 0.63;
-    const lg2 = ctx.createGain(); lg2.gain.value = f * 0.5; lfo2.connect(lg2).connect(fil.frequency);
-    src.connect(fil).connect(g).connect(panner(pan)).connect(atmoBus);
-    src.start(); lfo.start(); lfo2.start();
-  }
-  // Grillen-Teppich, sehr leise und fern
-  const zirp = () => { if (!atmoAn) return; const pan = Math.random() * 1.6 - 0.8, f = 4200 + Math.random() * 600; for (let i = 0; i < 3 + Math.floor(Math.random() * 3); i++) ton({ f, typ: 'sine', dauer: 0.035, gain: 0.006, t: i * 0.07, hallAnteil: 0.4, pan, bus: atmoBus }); };
-  plane(zirp, 1.2, 3.5);
-  // Laubrascheln, wenn eine Böe kommt
-  plane(() => Sound.rascheln(0.5, Math.random() * 1.6 - 0.8, atmoBus), 5, 12);
-  // Knackender Zweig in der Ferne – ein wenig unheimlich
-  plane(() => Sound.zweig(Math.random() * 1.6 - 0.8, 0.5), 25, 70);
+  // Wind: nur noch ein sehr leises, tiefes Rauschen, das langsam an- und abschwillt (kein Zischen)
+  const src = ctx.createBufferSource(); src.buffer = braun; src.loop = true;
+  const fil = ctx.createBiquadFilter(); fil.type = 'lowpass'; fil.frequency.value = 170; fil.Q.value = 0.2;
+  const fil2 = ctx.createBiquadFilter(); fil2.type = 'lowpass'; fil2.frequency.value = 260; fil2.Q.value = 0.2;
+  const g = ctx.createGain(); g.gain.value = 0.028;
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.035;
+  const lg = ctx.createGain(); lg.gain.value = 0.016;
+  lfo.connect(lg).connect(g.gain);
+  src.connect(fil).connect(fil2).connect(g).connect(atmoBus);
+  src.start(); lfo.start();
+  // Grillen, sehr leise und fern
+  const zirp = () => { if (!atmoAn) return; const pan = Math.random() * 1.6 - 0.8, f = 4200 + Math.random() * 600; for (let i = 0; i < 3 + Math.floor(Math.random() * 3); i++) ton({ f, typ: 'sine', dauer: 0.035, gain: 0.004, t: i * 0.07, hallAnteil: 0.4, pan, bus: atmoBus }); };
+  plane(zirp, 2, 5);
+  // Ab und zu ein leises Blätterrascheln
+  plane(() => Sound.rascheln(0.25, Math.random() * 1.6 - 0.8, atmoBus), 14, 32);
+  // Knackender Zweig, selten
+  plane(() => Sound.zweig(Math.random() * 1.6 - 0.8, 0.35), 45, 110);
   // Uhu ruft
-  plane(() => Sound.uhu(), 22, 55, 6);
+  plane(() => Sound.uhu(), 25, 60, 8);
   // Ferner Waldkauz, selten
-  plane(() => Sound.kauz(), 60, 140, 40);
-  // Musik: sparsame Spieluhr-Töne über einem tiefen Bordun
+  plane(() => Sound.kauz(), 70, 160, 50);
   starteMusik();
 }
 function plane(fn, min, max, erster = null) {
@@ -130,28 +126,51 @@ function plane(fn, min, max, erster = null) {
   if (erster !== null) timer.push(setTimeout(() => { try { fn(); } catch { /* still */ } lauf(); }, erster * 1000)); else lauf();
 }
 
+// Ruhige Musik: warme, langsam wechselnde Dur-Akkorde und eine sanfte Spieluhr
+const AKKORDE = [
+  [53, 57, 60, 64, 67],  // Fmaj9
+  [48, 52, 55, 59, 62],  // Cmaj9
+  [50, 53, 57, 60, 64],  // Dm9
+  [46, 50, 53, 57, 60],  // Bbmaj7(9)
+];
+const midi = (m) => 440 * 2 ** ((m - 69) / 12);
+let akkordIndex = 0;
+function flaeche(noten, t0, dauer) {
+  const bus = ctx.createGain();
+  bus.gain.setValueAtTime(0.0001, t0);
+  bus.gain.linearRampToValueAtTime(0.022, t0 + 3.5);
+  bus.gain.setValueAtTime(0.022, t0 + dauer - 3.5);
+  bus.gain.linearRampToValueAtTime(0.0001, t0 + dauer + 1);
+  const fil = ctx.createBiquadFilter(); fil.type = 'lowpass'; fil.frequency.value = 900; fil.Q.value = 0.4;
+  bus.connect(fil).connect(musikBus);
+  const h = ctx.createGain(); h.gain.value = 0.45; fil.connect(h).connect(hall);
+  for (const m of noten) for (const [typ, det, gw] of [['sine', -4, 1], ['triangle', 5, 0.35]]) {
+    const o = ctx.createOscillator(); o.type = typ; o.frequency.value = midi(m); o.detune.value = det;
+    const og = ctx.createGain(); og.gain.value = gw;
+    o.connect(og).connect(bus); o.start(t0); o.stop(t0 + dauer + 1.2);
+  }
+}
 function starteMusik() {
-  // Bordun: D2 und A2, leicht verstimmt, mit langsamem Filter
-  const fil = ctx.createBiquadFilter(); fil.type = 'lowpass'; fil.frequency.value = 420; fil.Q.value = 2;
-  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.035; const lg = ctx.createGain(); lg.gain.value = 180; lfo.connect(lg).connect(fil.frequency); lfo.start();
-  const g = ctx.createGain(); g.gain.value = 0.05;
-  for (const [f, d] of [[73.42, -6], [73.42, 5], [110, 3], [146.8, -4]]) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = d; o.connect(fil); o.start(); }
-  fil.connect(g).connect(musikBus);
-  const hg = ctx.createGain(); hg.gain.value = 0.3; g.connect(hg).connect(hall);
-  // Spieluhr in d-Moll-Pentatonik, wie Tropfen
-  let schritt = 0;
+  const naechster = () => {
+    if (musikAn) { const t0 = jetzt() + 0.05; flaeche(AKKORDE[akkordIndex], t0, 12); }
+    akkordIndex = (akkordIndex + 1) % AKKORDE.length;
+  };
+  naechster();
+  timer.push(setInterval(naechster, 10000));
+  // Spieluhr: wenige, weiche Töne aus dem aktuellen Akkord, eine Oktave höher, mit Echo
   const phrase = () => {
     if (!musikAn) return;
+    const akk = AKKORDE[(akkordIndex + AKKORDE.length - 1) % AKKORDE.length];
     const n = 1 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n; i++) {
-      const h = MOLL_PENTA[Math.floor(Math.random() * 9) + 3];
-      const f = hz(h, 293.66 / 2);
-      ton({ f, typ: 'sine', dauer: 2.2, gain: 0.035, t: i * (0.45 + Math.random() * 0.3), hallAnteil: 0.9, pan: Math.random() * 0.8 - 0.4, bus: musikBus });
-      ton({ f: f * 4.02, typ: 'sine', dauer: 0.5, gain: 0.006, t: i * 0.5, hallAnteil: 0.9, bus: musikBus });
+      const m = akk[1 + Math.floor(Math.random() * 4)] + 12 + (Math.random() < 0.3 ? 12 : 0);
+      const t = i * (0.6 + Math.random() * 0.4);
+      ton({ f: midi(m), typ: 'sine', dauer: 2.4, gain: 0.022, an: 0.01, t, hallAnteil: 0.8, pan: Math.random() * 0.6 - 0.3, bus: musikBus });
+      ton({ f: midi(m) * 2, typ: 'sine', dauer: 0.6, gain: 0.004, t, hallAnteil: 0.8, bus: musikBus });
+      ton({ f: midi(m), typ: 'sine', dauer: 1.8, gain: 0.008, t: t + 0.42, hallAnteil: 0.9, pan: Math.random() * 0.6 - 0.3, bus: musikBus });
     }
-    schritt++;
   };
-  plane(phrase, 3.5, 9);
+  plane(phrase, 4, 10);
 }
 
 // ---------- Soundeffekte ----------
@@ -243,6 +262,16 @@ export const Sound = {
     for (const ff of [650, 1100, 2500]) { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = ff; b.Q.value = 7; bus.connect(b).connect(g); }
     for (const m of [1, 1.25, 1.5, 2]) for (const d of [-8, 0, 7]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 196 * m; o.detune.value = d; o.connect(bus); o.start(t0); o.stop(t0 + dauer + 0.1); }
     g.connect(master); const h = ctx.createGain(); h.gain.value = 0.9; g.connect(h).connect(hall);
+  },
+  // Holo-Ausführungen: glitzernde Töne, Ghost Rare mit verhallten Hauchtönen (aus Cardle)
+  holo(h) {
+    if (h === 'ghost') {
+      for (const [f, t] of [[523, 0], [659, 0.12], [784, 0.3], [1046, 0.5]]) ton({ f, typ: 'sine', dauer: 1.6, gain: 0.04, t, hallAnteil: 0.9, detune: Math.random() * 12 - 6 });
+      rauschen({ dauer: 1.2, typ: 'bandpass', f: 800, f2: 2600, q: 3, gain: 0.03, an: 0.4, hallAnteil: 0.8 });
+      return;
+    }
+    const basis = h === 'secret' ? 784 : h === 'holo' ? 659 : 523;
+    for (let i = 0; i < (h === 'secret' ? 8 : 5); i++) ton({ f: basis * 2 ** (DUR_PENTA[i] / 12), typ: 'sine', dauer: 0.45, gain: 0.045, t: i * 0.055, hallAnteil: 0.6 });
   },
   leuchtend() { for (let i = 0; i < 9; i++) ton({ f: hz(DUR_PENTA[i + 3], 523), typ: 'sine', dauer: 0.6, gain: 0.035, t: i * 0.06, hallAnteil: 0.9, pan: (i % 2 ? 0.4 : -0.4) }); },
   // Kochen: Brutzeln aus vielen Knisterkörnern über Rauschen

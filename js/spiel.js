@@ -5,7 +5,7 @@ import { xpGeben, xpFuer, rang, mondPfad, auftragsFortschritt, auftraegeAuffuell
 import { Sound } from './audio.js';
 import { korbAnzeigen } from './wald.js';
 import { h, meldung, schwebeText, sporenWolke, fliege, zahlHochzaehlen } from './ui/dom.js';
-import { veredelung } from './karte.js';
+import { ausWuerfeln, AUS } from './karte.js';
 import { zeremonie } from './ui/zeremonie.js';
 
 let hud = {};
@@ -81,18 +81,20 @@ export function erfahrung(menge) {
   }
 }
 
-// Funde: gibt zurück, ob die Art neu ist und ob die Karte veredelt wurde
+// Funde: würfelt die Ausführung (Leuchtende Pilze: fünffache Chance) und meldet, ob Art oder Ausführung neu sind
 export function fundEintragen(p, { richtig, leuchtend }) {
   const s = S();
   const alt = s.funde[p.id];
-  const e = alt || { n: 0, richtig: 0, falsch: 0, leuchtend: 0, erst: Date.now() };
-  const vorher = veredelung(e.n || 1).key;
+  const e = alt || { n: 0, richtig: 0, falsch: 0, leuchtend: 0, erst: Date.now(), aus: {} };
+  e.aus = e.aus || { normal: e.n };
+  const aus = ausWuerfeln(leuchtend ? 5 : 1);
+  const neueAus = !e.aus[aus];
+  e.aus[aus] = (e.aus[aus] || 0) + 1;
   e.n++;
   if (richtig) e.richtig++; else e.falsch++;
   if (leuchtend) e.leuchtend++;
   s.funde[p.id] = e;
-  const nachher = veredelung(e.n).key;
-  return { neu: !alt, veredelt: alt && vorher !== nachher ? veredelung(e.n) : null, eintrag: e };
+  return { neu: !alt, aus, ausInfo: AUS[aus], neueAus: neueAus && aus !== 'normal', eintrag: e };
 }
 
 export function ereignis(typ, wert = 1) {

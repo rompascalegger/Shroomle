@@ -1,19 +1,26 @@
 // Pilzkarten – Darstellung und Federneigung aus der Cardle-Engine übernommen (cardview.js), angepasst an Pilze.
-// Kartengrösse = Seltenheit. Veredelung durch Mehrfachfunde: Mondschein (5), Glühen (15), Sternenstaub (40).
+// Kartengrösse = Seltenheit. Jede Karte gibt es in fünf Ausführungen: Normal, Reverse Holo, Holo, Secret Rare, Ghost Rare.
 import { PILZ, SELTENHEIT, ESS, LEBENSRAUM, MONATE, inSaison } from './pilze.js';
 import { pilzBild } from './pilzart.js';
 import { monat } from './regeln.js';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const VEREDELUNG = [
-  { key: 'keins', name: 'Fund', ab: 1 },
-  { key: 'mond', name: 'Mondschein', ab: 5 },
-  { key: 'gluehen', name: 'Glühend', ab: 15 },
-  { key: 'stern', name: 'Sternenstaub', ab: 40 },
+// Ausführungen wie bei Cardle. p = Chance pro Fund (von der seltensten her gewürfelt), bonus = Sporen extra
+export const AUSFUEHRUNGEN = [
+  { key: 'normal', name: 'Normal', kurz: '', p: 1, bonus: 0 },
+  { key: 'reverse', name: 'Reverse Holo', kurz: 'RH', p: 1 / 6, bonus: 10 },
+  { key: 'holo', name: 'Holo', kurz: 'H', p: 1 / 18, bonus: 30 },
+  { key: 'secret', name: 'Secret Rare', kurz: 'SR', p: 1 / 80, bonus: 100 },
+  { key: 'ghost', name: 'Ghost Rare', kurz: 'GR', p: 1 / 250, bonus: 250 },
 ];
-export const veredelung = (anzahl) => [...VEREDELUNG].reverse().find((v) => anzahl >= v.ab) || VEREDELUNG[0];
-export const naechsteVeredelung = (anzahl) => VEREDELUNG.find((v) => v.ab > anzahl) || null;
+export const AUS = Object.fromEntries(AUSFUEHRUNGEN.map((a, i) => [a.key, { ...a, rang: i }]));
+export function ausWuerfeln(faktor = 1) {
+  for (let i = AUSFUEHRUNGEN.length - 1; i > 0; i--) if (Math.random() < Math.min(0.9, AUSFUEHRUNGEN[i].p * faktor)) return AUSFUEHRUNGEN[i].key;
+  return 'normal';
+}
+export const besteAus = (e) => [...AUSFUEHRUNGEN].reverse().find((a) => e?.aus?.[a.key] > 0)?.key || 'normal';
+export const einsVon = (p) => `1 von ${Math.round(1 / p).toLocaleString('de-CH')}`;
 
 export function essIcon(e) {
   const p = {
@@ -37,28 +44,29 @@ function kartenBild(id, seed = 5) {
 export function karteHTML(id, eintrag = { n: 1 }, opts = {}) {
   const p = PILZ[id];
   const sel = SELTENHEIT[p.selten];
-  const ve = veredelung(eintrag.n || 1);
-  const leuchtend = opts.leuchtend ?? (eintrag.leuchtend > 0);
+  const aus = opts.aus || besteAus(eintrag);
   const e = ESS[p.ess];
   const saison = inSaison(p, monat());
   const groesse = opts.groesse ?? sel.groesse;
-  return `<div class="karte sel-${p.selten} ve-${ve.key}${leuchtend ? ' leuchtend' : ''}${opts.verdeckt ? ' gedreht' : ''}" style="--b:${groesse}px;--selc:${sel.farbe};--essc:${e.farbe}" data-id="${id}">
+  return `<div class="karte sel-${p.selten} holo-${aus}${opts.gesperrt ? ' gesperrt' : ''}${opts.verdeckt ? ' gedreht' : ''}" style="--b:${groesse}px;--selc:${sel.farbe};--essc:${e.farbe}" data-id="${id}">
 <div class="k-dreh"><div class="k-flip">
 <div class="k-vorne">
  <div class="k-rahmen"></div>
  <div class="k-panel">
   <div class="k-kopf"><span class="k-name">${esc(p.name)}</span><span class="k-sel" data-tip="${esc(sel.name)}">${'<i></i>'.repeat(p.selten)}</span></div>
-  <div class="k-bild"><div class="k-bild-inhalt">${kartenBild(id)}</div><div class="k-holo"></div><div class="k-mond"></div>
+  <div class="k-bild"><div class="k-rh"></div><div class="k-bild-inhalt">${kartenBild(id)}</div><div class="k-holo"></div>
+   ${aus !== 'normal' ? `<div class="k-marke" data-tip="${AUS[aus].name}">${AUS[aus].kurz}</div>` : ''}
    <div class="k-ess" data-tip="${esc(e.name)}${p.wert ? ' · Speisewert ' + p.wert + '/5' : ''}${p.gegart ? ' · nur gut gegart' : ''}">${essIcon(p.ess)}</div>
    ${saison ? '<div class="k-saison" data-tip="Jetzt in Saison">Saison</div>' : ''}
   </div>
   <div class="k-latein">${esc(p.latein)}</div>
   <div class="k-zeile"><span class="k-esslabel">${esc(e.name)}</span>${p.ess === 'e' ? sterneHTML(p.wert) : ''}</div>
   <p class="k-trivia">${esc(p.info)}</p>
-  <div class="k-fuss"><span>#${String(p.nr).padStart(2, '0')} · ${esc(sel.name)}</span><span class="k-anz">×${eintrag.n || 1}</span></div>
+  <div class="k-fuss"><span>#${String(p.nr).padStart(3, '0')} · ${esc(sel.name)}</span><span class="k-pips">${AUSFUEHRUNGEN.slice(1).map((a) => `<i class="${eintrag.aus?.[a.key] ? 'hat ' : ''}p-${a.key}"></i>`).join('')}</span></div>
  </div>
- <div class="k-stern"></div>
+ <div class="k-secret"></div>
  <div class="k-glanz"></div>
+ ${opts.gesperrt ? `<div class="k-schloss"><b>🔒</b><span>${AUS[aus].name}</span><small>noch nicht gefunden</small></div>` : ''}
 </div>
 <div class="k-hinten">${rueckseite(p)}</div>
 </div></div></div>`;
@@ -72,7 +80,7 @@ function rueckseite(p) {
 export function leereKarteHTML(id) {
   const p = PILZ[id];
   const sel = SELTENHEIT[p.selten];
-  return `<div class="karte leer sel-${p.selten}" style="--b:${sel.groesse}px;--selc:${sel.farbe}" data-id="${id}"><div class="k-dreh"><div class="k-flip"><div class="k-vorne"><div class="leer-innen"><div class="leer-bild">${kartenBild(id, 9).replace('class="pilz-svg"', 'class="pilz-svg silhouette"')}</div><b>#${String(p.nr).padStart(2, '0')}</b><span>${esc(sel.name)}</span><em>?</em></div></div></div></div></div>`;
+  return `<div class="karte leer sel-${p.selten}" style="--b:${sel.groesse}px;--selc:${sel.farbe}" data-id="${id}"><div class="k-dreh"><div class="k-flip"><div class="k-vorne"><div class="leer-innen"><div class="leer-bild">${kartenBild(id, 9).replace('class="pilz-svg"', 'class="pilz-svg silhouette"')}</div><b>#${String(p.nr).padStart(3, '0')}</b><span>${esc(sel.name)}</span><em>?</em></div></div></div></div></div>`;
 }
 
 export function karteElement(id, eintrag, opts = {}) {

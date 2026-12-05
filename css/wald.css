@@ -58,16 +58,28 @@
 
 /* Lagerfeuer und Korb */
 .w-lager { position: absolute; left: max(10px, 2vw); bottom: max(10px, 2vh); width: clamp(170px, 22vw, 260px); height: clamp(110px, 14vw, 160px); border: 0; padding: 0; background: none; cursor: pointer; z-index: 1250; }
-.feuer-schein { position: absolute; left: -60%; bottom: -70%; width: 200%; height: 220%; background: radial-gradient(closest-side, rgba(255, 150, 60, .28), rgba(255, 110, 40, .1) 50%, transparent); pointer-events: none; animation: flackern 2.3s ease-in-out infinite; mix-blend-mode: screen; }
+.feuer-schein { position: absolute; left: -70%; bottom: -80%; width: 220%; height: 240%; background: radial-gradient(closest-side, rgba(255, 160, 70, .34), rgba(255, 110, 40, .12) 45%, transparent); pointer-events: none; animation: flackern 2.3s ease-in-out infinite; mix-blend-mode: screen; }
 @keyframes flackern { 20% { opacity: .8; } 45% { opacity: 1; } 60% { opacity: .85; } 80% { opacity: .95; } }
-.feuer-svg { position: absolute; left: 0; bottom: 0; width: 55%; height: auto; overflow: visible; }
-.korb-svg { position: absolute; right: 0; bottom: 0; width: 50%; height: auto; transition: transform .3s; filter: brightness(.95); }
+.feuer-svg { position: absolute; left: 0; bottom: 0; width: 58%; height: auto; overflow: visible; }
+.korb-svg { position: absolute; right: 0; bottom: 0; width: 46%; height: auto; transition: transform .3s; filter: brightness(.95); }
 .w-lager:hover .korb-svg { transform: translateY(-4px) rotate(-3deg); }
-.flammen .fl { transform-origin: 0 -8px; animation: flamme 1.1s ease-in-out infinite alternate; mix-blend-mode: screen; }
-.flammen .f2 { animation-duration: .8s; animation-delay: -.3s; } .flammen .f3 { animation-duration: 1.3s; animation-delay: -.6s; } .flammen .f4 { animation-duration: .6s; }
-@keyframes flamme { 0% { transform: scale(1, 1) skewX(0); } 50% { transform: scale(.92, 1.1) skewX(4deg); } 100% { transform: scale(1.05, .9) skewX(-5deg); } }
-.funken .fu { animation: funke 3.5s linear infinite; opacity: 0; }
-@keyframes funke { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(12px, -70px); opacity: 0; } }
+.w-lager:hover .feuer-schein { opacity: 1.2; }
+.flammen .fl { transform-box: fill-box; transform-origin: 50% 100%; animation: flamme 1.1s ease-in-out infinite alternate; }
+.flammen .f2, .flammen .f5 { animation-duration: .8s; animation-delay: -.3s; }
+.flammen .f3, .flammen .f6 { animation-duration: 1.3s; animation-delay: -.6s; }
+.flammen .f4 { animation-duration: .95s; animation-delay: -.2s; }
+.flammen .f7 { animation-duration: .6s; }
+@keyframes flamme { 0% { transform: scale(1, 1) skewX(0); } 35% { transform: scale(.94, 1.12) skewX(4deg); } 70% { transform: scale(1.04, .92) skewX(-3deg); } 100% { transform: scale(.98, 1.06) skewX(-6deg); } }
+.glutbett { animation: glut 2.4s ease-in-out infinite; }
+.glimm { animation: glut 1.7s ease-in-out infinite; }
+@keyframes glut { 50% { opacity: .7; filter: brightness(1.3); } }
+.funken .fu { animation: funke 3.2s linear infinite; opacity: 0; }
+@keyframes funke { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--dx, 10px), -80px); opacity: 0; } }
+.rauch { animation: rauch 6s ease-in-out infinite; }
+@keyframes rauch { 0% { transform: translateY(10px); opacity: 0; } 30% { opacity: .14; } 100% { transform: translate(8px, -30px); opacity: 0; } }
+.welle { animation: welle 3.5s ease-in-out infinite; }
+@keyframes welle { 50% { opacity: .15; transform: translateX(6px); } }
+.laternen-schein { animation: flackern 3s ease-in-out infinite; }
 .korb-zahl { position: absolute; right: 8%; top: 2%; padding: 3px 9px; border-radius: 99px; background: rgba(20, 14, 8, .85); border: 1.5px solid #c49a5a; color: #ffe8bf; font: 800 13px/1.2 var(--f-ui); }
 .korb-zahl.voll { border-color: #ffb347; color: #ffb347; animation: pochen 1.2s ease-in-out infinite; }
 @keyframes pochen { 50% { transform: scale(1.12); } }

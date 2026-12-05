@@ -1,7 +1,7 @@
 // Pilzatlas: alle Karten, nach realer Häufigkeit geordnet. Kartengrösse = Seltenheit.
 import { PILZE, PILZ, SELTENHEIT, ESS } from '../pilze.js';
 import { S } from '../state.js';
-import { karteHTML, leereKarteHTML, karteElement, bindeNeigung, esc, veredelung, naechsteVeredelung, VEREDELUNG } from '../karte.js';
+import { karteHTML, leereKarteHTML, karteElement, bindeNeigung, esc, AUSFUEHRUNGEN, besteAus, einsVon } from '../karte.js';
 import { h, dialog } from './dom.js';
 import { Sound } from '../audio.js';
 
@@ -11,16 +11,16 @@ let richtung = 'auf';
 export function atlasZeigen(container, { zumLexikon }) {
   const s = S();
   const gefunden = PILZE.filter((p) => s.funde[p.id]);
-  const leuchtend = gefunden.filter((p) => s.funde[p.id].leuchtend > 0).length;
+  const zaehl = (k) => gefunden.filter((p) => s.funde[p.id].aus?.[k] > 0).length;
   const kopf = h('div', { class: 'seite-kopf' }, [
-    h('div', {}, [h('h2', { text: 'Pilzatlas' }), h('p', { class: 'leise', html: `${gefunden.length} von ${PILZE.length} Arten entdeckt · ${leuchtend} leuchtende Varianten · Kartengrösse = Seltenheit in der Natur` })]),
+    h('div', {}, [h('h2', { text: 'Pilzatlas' }), h('p', { class: 'leise', html: `${gefunden.length} von ${PILZE.length} Arten entdeckt · Kartengrösse = Seltenheit in der Natur · Karte antippen für alle Ausführungen` })]),
     h('div', { class: 'fortschritt-gross' }, [h('i', { style: `width:${(gefunden.length / PILZE.length) * 100}%` })]),
   ]);
   const chips = h('div', { class: 'chips' });
   const OPT = [['alle', 'Alle'], ['e', 'Essbar'], ['u', 'Ungeniessbar'], ['g', 'Giftig'], ['t', 'Tödlich'], ['offen', 'Unentdeckt']];
   for (const [k, l] of OPT) chips.append(h('button', { class: 'chip' + (filter === k ? ' an' : ''), text: l, onclick: () => { filter = k; Sound.klick(); atlasZeigen(container, { zumLexikon }); } }));
   chips.append(h('button', { class: 'chip', text: richtung === 'auf' ? 'Häufig → Selten' : 'Selten → Häufig', onclick: () => { richtung = richtung === 'auf' ? 'ab' : 'auf'; Sound.klick(); atlasZeigen(container, { zumLexikon }); } }));
-  const legende = h('div', { class: 'legende', html: VEREDELUNG.slice(1).map((v) => `<span class="ve-chip ve-${v.key}">${v.name} ab ${v.ab} Funden</span>`).join('') + '<span class="ve-chip leuchtend">Leuchtend: seltene Glühvariante</span>' });
+  const legende = h('div', { class: 'legende', html: AUSFUEHRUNGEN.slice(1).map((a) => `<span class="ve-chip aus-${a.key}"><i class="pip p-${a.key}"></i>${a.name} · ${einsVon(a.p)} · ${zaehl(a.key)} gesammelt</span>`).join('') + '<span class="ve-chip">Leuchtende Pilze im Wald: fünffache Chance</span>' });
   const stufen = [1, 2, 3, 4, 5, 6];
   if (richtung === 'ab') stufen.reverse();
   const abschnitte = [];
@@ -55,21 +55,27 @@ export function kartenLupe(id, zumLexikon) {
   Sound.oeffnen();
   const varianten = h('div', { class: 'lupe-var' });
   const platz = h('div', { class: 'lupe-karte' });
-  const zeige = (leuchtend) => {
-    const el = karteElement(id, e, { drehbar: true, maxNeigung: 18, leuchtend, groesse: Math.min(320, innerWidth * 0.8) });
+  const status = h('p', { class: 'lupe-status' });
+  const zeige = (aus) => {
+    const hat = e.aus?.[aus] > 0;
+    const el = karteElement(id, e, { drehbar: hat, maxNeigung: 18, aus, gesperrt: !hat, groesse: Math.min(320, innerWidth * 0.8) });
     platz.replaceChildren(el);
+    const a = AUSFUEHRUNGEN.find((x) => x.key === aus);
+    status.innerHTML = hat ? `<b>${a.name}</b> – du hast sie ${e.aus[aus]}×.` : `<b>${a.name}</b> – noch nicht gefunden. Chance pro Fund: ${einsVon(a.p)}.`;
+    varianten.querySelectorAll('.aus-chip').forEach((b) => b.classList.toggle('an', b.dataset.aus === aus));
+    if (hat && aus !== 'normal') Sound.holo(aus); else Sound.klick();
   };
-  zeige(false);
-  if (e.leuchtend > 0) {
-    varianten.append(h('button', { class: 'chip an', text: 'Normal', onclick: (ev) => { varianten.querySelectorAll('.chip').forEach((b) => b.classList.remove('an')); ev.target.classList.add('an'); zeige(false); } }),
-      h('button', { class: 'chip', text: `Leuchtend ×${e.leuchtend}`, onclick: (ev) => { varianten.querySelectorAll('.chip').forEach((b) => b.classList.remove('an')); ev.target.classList.add('an'); zeige(true); Sound.leuchtend(); } }));
-  }
-  const ve = veredelung(e.n), nv = naechsteVeredelung(e.n);
+  varianten.append(...AUSFUEHRUNGEN.map((a) => {
+    const n = e.aus?.[a.key] || 0;
+    return h('button', { class: `aus-chip aus-${a.key}${n ? ' hat' : ' fehlt'}`, 'data-aus': a.key, html: `<i class="pip p-${a.key}"></i><span>${a.name}</span><b>${n ? '×' + n : '🔒'}</b>`, onclick: () => zeige(a.key) });
+  }));
+  const anzahlAus = AUSFUEHRUNGEN.filter((a) => e.aus?.[a.key] > 0).length;
   const quote = Math.round((e.richtig / Math.max(1, e.n)) * 100);
   const info = h('div', { class: 'lupe-info', html: `<h3>${esc(p.name)}</h3><p class="leise"><i>${esc(p.latein)}</i> · ${esc(p.familie)}</p>
-    <div class="lupe-werte"><div><b>${e.n}</b><span>Funde</span></div><div><b>${quote}%</b><span>richtig bestimmt</span></div><div><b>${ve.name}</b><span>${nv ? `noch ${nv.ab - e.n} bis ${nv.name}` : 'höchste Stufe'}</span></div></div>
-    <p>${esc(p.info)}</p><p class="leise">Karte antippen zum Umdrehen.</p>` });
-  const d = dialog(h('div', { class: 'lupe' }, [h('div', {}, [platz, varianten]), h('div', {}, [info, h('button', { class: 'btn haupt', text: 'Im Lexikon lesen', onclick: () => { d.zu(); zumLexikon(id); } })])]), { klasse: 'dlg-lupe' });
+    <div class="lupe-werte"><div><b>${e.n}</b><span>Funde</span></div><div><b>${quote}%</b><span>richtig bestimmt</span></div><div><b>${anzahlAus}/5</b><span>Ausführungen</span></div></div>
+    <p>${esc(p.info)}</p>` });
+  zeige(besteAus(e));
+  const d = dialog(h('div', { class: 'lupe' }, [h('div', {}, [platz]), h('div', {}, [info, h('h4', { text: 'Ausführungen' }), varianten, status, h('button', { class: 'btn haupt', text: 'Im Lexikon lesen', onclick: () => { d.zu(); zumLexikon(id); } })])]), { klasse: 'dlg-lupe' });
 }
 
 export { ESS };

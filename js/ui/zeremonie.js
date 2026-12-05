@@ -20,7 +20,7 @@ function naechste() {
   const box = h('div', { class: 'zer-box' });
   let kartenEl = null;
   if (karte) {
-    kartenEl = karteElement(karte.id, karte.eintrag, { verdeckt: true, maxNeigung: 18, leuchtend: karte.leuchtend, groesse: Math.min(300, innerWidth * 0.7) });
+    kartenEl = karteElement(karte.id, karte.eintrag, { verdeckt: true, maxNeigung: 18, aus: karte.aus, groesse: Math.min(300, innerWidth * 0.7) });
     box.append(h('div', { class: 'zer-karte' }, kartenEl));
   }
   box.append(h('div', { class: 'zer-titel', html: titel }), h('div', { class: 'zer-unter', html: unter }), h('div', { class: 'zer-text', html: text }), h('div', { class: 'zer-tipp', text: 'Tippen zum Fortfahren' }));
