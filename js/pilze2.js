@@ -12,7 +12,7 @@ export const P2 = [
     geruch: 'Angenehm nussig', sporen: 'Olivbraun', fleisch: '#fbf6ea', schnitt: 'Weiss, unveränderlich.',
     gift: '—', doppel: ['gallenroehrling', 'steinpilz'], hinweis: 'Der früheste Steinpilz – schon ab Mai unter Eichen und Buchen.',
     info: 'Wird oft von Maden befallen, weil er in der warmen Jahreszeit wächst.',
-    v: { typ: 'hut', mass: 1.2, hut: { b: 44, h: 25, form: 'polster', farbe: ['#9a7650', '#c4a074'] }, unten: { typ: 'roehren', farbe: '#ece5bc' }, stiel: { h: 52, b: 12, fuss: 14, bauch: 8, farbe: '#d9c4a0', muster: 'netz', mf: '#f6ecd6' } },
+    v: { typ: 'hut', mass: 1.2, hut: { b: 46, h: 25, form: 'polster', farbe: ['#b8915e', '#d8b88a'], muster: 'fasern', mf: '#8a6a42', randHell: '#e8d4b0' }, unten: { typ: 'roehren', farbe: '#ece5bc' }, stiel: { h: 50, b: 13, fuss: 16, bauch: 12, farbe: '#d9c4a0', muster: 'netz', mf: '#f6ecd6' } },
   },
   {
     id: 'bronzeroehrling', name: 'Bronzeröhrling', latein: 'Boletus aereus', familie: 'Dickröhrlingsverwandte',
@@ -48,7 +48,7 @@ export const P2 = [
     geruch: 'Unangenehm, tintig', sporen: 'Olivbraun', fleisch: '#f6eec8', schnitt: 'Blassgelb, schnell blau.', blau: '#5a7ad0',
     gift: 'Nicht giftig, aber ungeniessbar bitter.', doppel: ['satansroehrling', 'steinpilz'], hinweis: 'Heller Hut wie der Satansröhrling, aber gelbe statt roter Poren.',
     info: 'Typisch für Parks und Alleen mit alten Eichen und Linden.',
-    v: { typ: 'hut', mass: 1.2, hut: { b: 46, h: 24, form: 'polster', farbe: ['#d4cfc2', '#e8e4d8'] }, unten: { typ: 'roehren', farbe: '#e8d44a' }, stiel: { h: 46, b: 13, fuss: 15, bauch: 10, farbe: '#e6cf6a', muster: 'netz', mf: '#f2e2a0' } },
+    v: { typ: 'hut', mass: 1.2, hut: { b: 44, h: 22, form: 'polster', farbe: ['#bcbaa8', '#d2d0c0'], muster: 'fasern', mf: '#9a9884' }, unten: { typ: 'roehren', farbe: '#e8d44a' }, stiel: { h: 58, b: 12, fuss: 8, bauch: 4, farbe: '#e6cf6a', muster: 'netz', mf: '#f2e2a0' } },
   },
   {
     id: 'grasgruener-taeubling', name: 'Grasgrüner Täubling', latein: 'Russula aeruginea', familie: 'Täublingsverwandte',
@@ -84,7 +84,7 @@ export const P2 = [
     geruch: 'Unauffällig', sporen: 'Weiss', fleisch: '#ffffff', schnitt: 'Weisse, pfefferscharfe Milch.',
     gift: 'Roh stark scharf, magenreizend.', doppel: ['mairitterling'], hinweis: 'Lamellen dicht wie ein Kamm, Milch wie Pfeffer.',
     info: 'Wurde früher getrocknet als Pfefferersatz verwendet.',
-    v: { typ: 'hut', mass: 1.0, hut: { b: 40, h: 14, form: 'vertieft', farbe: ['#f6f2e6', '#e8e2d0'] }, unten: { typ: 'lamellen', farbe: '#f8f4e6', dicht: true }, stiel: { h: 34, b: 9, fuss: 8, farbe: '#f6f2e8' } },
+    v: { typ: 'hut', mass: 1.0, hut: { b: 42, h: 16, form: 'vertieft', farbe: ['#fbfaf6', '#efece4'], rand: 'eingerollt' }, unten: { typ: 'lamellen', farbe: '#f8f4e6', dicht: true }, stiel: { h: 34, b: 9, fuss: 8, farbe: '#f6f2e8' } },
   },
   {
     id: 'nebelkappe', name: 'Nebelkappe', latein: 'Clitocybe nebularis', familie: 'Ritterlingsverwandte',
@@ -111,7 +111,7 @@ export const P2 = [
     geruch: 'Süsslich-würzig', sporen: 'Rosacreme', fleisch: '#fbf8f2', schnitt: 'Weiss, dünn.',
     gift: 'Muskarin: Schweissausbrüche, Speichelfluss, Herzprobleme.', doppel: ['mehlraesling', 'nelkenschwindling'], hinweis: 'Weisse Trichterlinge sind gefährlich – nicht mit dem Mehlräsling verwechseln!',
     info: 'Die Bereifung lässt ihn wie mit Blei überzogen wirken.',
-    v: { typ: 'trichter', mass: 0.8, hut: { b: 26, h: 12, farbe: ['#ece8e0', '#f6f4ee'], wellig: 0.5 }, unten: { typ: 'lamellen', farbe: '#f2ece0' }, stiel: { h: 34, b: 5, fuss: 5, farbe: '#efeae0' } },
+    v: { typ: 'trichter', mass: 0.8, hut: { b: 24, h: 13, farbe: ['#f4f2ee', '#fdfcfa'], wellig: 0.25, bereift: true }, unten: { typ: 'lamellen', farbe: '#f2ece0' }, stiel: { h: 34, b: 5, fuss: 5, farbe: '#efeae0' } },
   },
   {
     id: 'mehlraesling', name: 'Mehlräsling', latein: 'Clitopilus prunulus', familie: 'Rötlingsverwandte',
@@ -120,7 +120,7 @@ export const P2 = [
     geruch: 'Stark nach frischem Mehl', sporen: 'Rosa', fleisch: '#fbf8f2', schnitt: 'Weiss, weich.',
     gift: '—', doppel: ['bleiweisser-trichterling'], hinweis: 'Rosa Sporen und Mehlgeruch – ein Anzeiger für Steinpilze in der Nähe.',
     info: 'Wird in Frankreich „Meunier“, der Müller, genannt.',
-    v: { typ: 'trichter', mass: 0.75, hut: { b: 26, h: 10, farbe: ['#dedad0', '#ece8e0'], wellig: 0.8 }, unten: { typ: 'lamellen', farbe: '#ead6cc' }, stiel: { h: 24, b: 5, fuss: 4, farbe: '#ece8e0' } },
+    v: { typ: 'trichter', mass: 0.75, hut: { b: 27, h: 10, farbe: ['#c8c2b6', '#dcd6ca'], wellig: 1.5 }, unten: { typ: 'lamellen', farbe: '#e4c0b2' }, stiel: { h: 24, b: 5, fuss: 4, farbe: '#ece8e0' } },
   },
   {
     id: 'riesenroetling', name: 'Riesenrötling', latein: 'Entoloma sinuatum', familie: 'Rötlingsverwandte',
@@ -138,7 +138,7 @@ export const P2 = [
     geruch: 'Durchdringend nach Leuchtgas', sporen: 'Weiss', fleisch: '#f2e04a', schnitt: 'Schwefelgelb.',
     gift: 'Magen-Darm-Vergiftung.', doppel: ['gruenling'], hinweis: 'Der Gasgeruch unterscheidet ihn sofort vom Grünling.',
     info: 'Schon ein Exemplar reicht, um den ganzen Korb nach Gas riechen zu lassen.',
-    v: { typ: 'hut', mass: 0.8, hut: { b: 30, h: 14, form: 'gebuckelt', farbe: ['#cfb62a', '#e6d040'] }, unten: { typ: 'lamellen', farbe: '#e8d43a', entfernt: true }, stiel: { h: 42, b: 6, fuss: 6.5, farbe: '#e2cc48' } },
+    v: { typ: 'hut', mass: 0.8, hut: { b: 30, h: 14, form: 'gebuckelt', farbe: ['#e6d02a', '#f2e05a'], muster: 'glanz' }, unten: { typ: 'lamellen', farbe: '#e8d43a', entfernt: true }, stiel: { h: 42, b: 6, fuss: 6.5, farbe: '#e2cc48' } },
   },
   {
     id: 'violetter-roetelritterling', name: 'Violetter Rötelritterling', latein: 'Lepista nuda', familie: 'Ritterlingsverwandte',
@@ -265,7 +265,7 @@ export const P2 = [
     geruch: 'Fruchtig', sporen: 'Blass ocker', fleisch: '#f0a050', schnitt: 'Orange Milch, wird weinrot.', blau: '#9a2a2a',
     gift: '—', doppel: ['echter-reizker', 'birkenreizker'], hinweis: 'Milch wird rot – beim Echten Reizker bleibt sie orange.',
     info: 'Etwas bitterer als der Echte Reizker, aber sehr häufig.',
-    v: { typ: 'hut', mass: 0.9, hut: { b: 34, h: 12, form: 'vertieft', farbe: ['#e0803a', '#ec9a54'], muster: 'zonen', mf: '#cc6a2a', flecken: '#5a8a5a' }, unten: { typ: 'lamellen', farbe: '#ee8e42' }, stiel: { h: 30, b: 7.5, fuss: 7, farbe: '#eca060' } },
+    v: { typ: 'hut', mass: 0.9, hut: { b: 34, h: 12, form: 'vertieft', farbe: ['#e89a64', '#f2b282'], muster: 'mischung', mf: '#4f7a4f', flecken: '#3e6a44' }, unten: { typ: 'lamellen', farbe: '#ee8e42' }, stiel: { h: 30, b: 7.5, fuss: 7, farbe: '#eca060' } },
   },
   {
     id: 'kupferroter-gelbfuss', name: 'Kupferroter Gelbfuss', latein: 'Chroogomphus rutilus', familie: 'Schmierlingsverwandte',
@@ -847,7 +847,7 @@ export const P2 = [
     geruch: 'Unauffällig', sporen: 'Weiss', fleisch: '#fbf4e4', schnitt: 'Weiss, unter der Huthaut gelblich.',
     gift: 'Ibotensäure und Muscimol, stärker als beim Fliegenpilz.', doppel: ['pantherpilz', 'perlpilz'], hinweis: 'Ein „brauner Fliegenpilz“ in Bergfichtenwäldern.',
     info: 'In den Alpen und in Skandinavien zu Hause, sonst sehr selten.',
-    v: { typ: 'hut', mass: 1.15, hut: { b: 46, h: 24, form: 'konvex', farbe: ['#6a4220', '#8a5a2e'], muster: 'warzen', mf: '#f4e6b8', rand: 'gerieft' }, unten: { typ: 'lamellen', farbe: '#fbf6ec' }, stiel: { h: 72, b: 8, fuss: 10, farbe: '#f2e8d2', ring: { typ: 'haengend', farbe: '#f2e6c4' }, basis: 'warzenringe' } },
+    v: { typ: 'hut', mass: 1.15, hut: { b: 46, h: 24, form: 'konvex', farbe: ['#7a3a1a', '#9a5228'], muster: 'warzen', mf: '#f2d890', rand: 'gerieft' }, unten: { typ: 'lamellen', farbe: '#fbf6ec' }, stiel: { h: 72, b: 8, fuss: 10, farbe: '#f2e8d2', ring: { typ: 'haengend', farbe: '#f2e6c4' }, basis: 'warzenringe' } },
   },
   {
     id: 'tiger-ritterling', name: 'Tiger-Ritterling', latein: 'Tricholoma pardinum', familie: 'Ritterlingsverwandte',
@@ -892,7 +892,7 @@ export const P2 = [
     geruch: 'Fruchtig', sporen: 'Blass ocker', fleisch: '#f4b07a', schnitt: 'Orange Milch.', blau: '#e8823a',
     gift: '—', doppel: ['echter-reizker', 'fichtenreizker'], hinweis: 'Der Reizker der Weisstanne – er wird nicht grün.',
     info: 'Typisch für Tannen-Buchenwälder der Alpen und des Juras.',
-    v: { typ: 'hut', mass: 0.95, hut: { b: 36, h: 13, form: 'vertieft', farbe: ['#e8905a', '#f2b07a'], muster: 'zonen', mf: '#d4703a' }, unten: { typ: 'lamellen', farbe: '#f0a060' }, stiel: { h: 32, b: 8, fuss: 7.5, farbe: '#efac70', muster: 'gruben', mf: '#d47a3a' } },
+    v: { typ: 'hut', mass: 0.95, hut: { b: 36, h: 13, form: 'vertieft', farbe: ['#f0aa86', '#f8c8a8'], muster: 'zonen', mf: '#e8946a', schief: 0.05 }, unten: { typ: 'lamellen', farbe: '#f0a060' }, stiel: { h: 32, b: 8, fuss: 7.5, farbe: '#efac70', muster: 'gruben', mf: '#d47a3a' } },
   },
   {
     id: 'schoenfussroehrling', name: 'Schönfussröhrling', latein: 'Caloboletus calopus', familie: 'Dickröhrlingsverwandte',

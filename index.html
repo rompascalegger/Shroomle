@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/wald.css">
-  <link rel="stylesheet" href="css/karte.css">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-05-0356">
+  <link rel="stylesheet" href="css/wald.css?v=2026-12-05-0356">
+  <link rel="stylesheet" href="css/karte.css?v=2026-12-05-0356">
 </head>
 <body>
   <div id="wald" class="wald"></div>
@@ -53,9 +53,14 @@
       <h1>Shroomle</h1>
       <p class="start-unter">Ein nächtlicher Pilzspaziergang</p>
       <p class="start-text">Im Mondlicht wachsen Pilze aus dem Moos. Untersuche sie genau, unterscheide Speisepilze von giftigen Doppelgängern und sammle sie als Karten in deinem Pilzatlas.</p>
+      <div class="start-hinweis">
+        <p><b>⚠ Wichtig:</b> Shroomle ist ein Spiel. Iss <b>niemals</b> einen Pilz aufgrund der Informationen in Shroomle – auch wenn sie so genau wie möglich beschrieben sind. Lass jeden Fund von einer Pilzkontrolle prüfen.</p>
+        <button class="hinweis-link start-hinweis-mehr" type="button">Ganzen Sicherheitshinweis lesen</button>
+        <label class="start-bestaetigen"><input type="checkbox"> <span>Ich habe verstanden, dass ich keine Pilze aufgrund von Shroomle esse.</span></label>
+      </div>
       <button class="btn haupt gross start-los">Den Wald betreten</button>
       <p class="start-mond"></p>
-      <p class="hinweis-recht">Ein Lernspiel – kein Ersatz für die Pilzkontrolle. Mit Ton am schönsten.</p>
+      <p class="hinweis-recht">Mit Ton am schönsten.</p>
     </div>
   </div>
 
@@ -63,6 +68,31 @@
   <div id="dlg-root"></div>
   <div id="meldungen"></div>
   <div id="fx"></div>
-  <script type="module" src="js/main.js"></script>
+  <!-- Versionsnummern gegen alte Dateien im Browser-Cache: python tools/version.py -->
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/aehnlichkeit.js": "./js/aehnlichkeit.js?v=2026-12-05-0356",
+      "./js/audio.js": "./js/audio.js?v=2026-12-05-0356",
+      "./js/karte.js": "./js/karte.js?v=2026-12-05-0356",
+      "./js/pilzart.js": "./js/pilzart.js?v=2026-12-05-0356",
+      "./js/pilze.js": "./js/pilze.js?v=2026-12-05-0356",
+      "./js/pilze2.js": "./js/pilze2.js?v=2026-12-05-0356",
+      "./js/regeln.js": "./js/regeln.js?v=2026-12-05-0356",
+      "./js/spiel.js": "./js/spiel.js?v=2026-12-05-0356",
+      "./js/state.js": "./js/state.js?v=2026-12-05-0356",
+      "./js/ui/atlas.js": "./js/ui/atlas.js?v=2026-12-05-0356",
+      "./js/ui/bestimmen.js": "./js/ui/bestimmen.js?v=2026-12-05-0356",
+      "./js/ui/dom.js": "./js/ui/dom.js?v=2026-12-05-0356",
+      "./js/ui/hinweis.js": "./js/ui/hinweis.js?v=2026-12-05-0356",
+      "./js/ui/inventar.js": "./js/ui/inventar.js?v=2026-12-05-0356",
+      "./js/ui/laden.js": "./js/ui/laden.js?v=2026-12-05-0356",
+      "./js/ui/lexikon.js": "./js/ui/lexikon.js?v=2026-12-05-0356",
+      "./js/ui/zeremonie.js": "./js/ui/zeremonie.js?v=2026-12-05-0356",
+      "./js/wald.js": "./js/wald.js?v=2026-12-05-0356"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js?v=2026-12-05-0356"></script>
 </body>
 </html>

@@ -126,7 +126,7 @@ const P = [
     gift: 'Nicht giftig, aber so bitter, dass ein einziger Pilz die ganze Pfanne verdirbt.',
     doppel: ['steinpilz'], hinweis: 'Dunkles Netz und rosa Röhren. Frassspuren fehlen meist – auch Schnecken mögen ihn nicht.',
     info: 'Wächst oft auf morschen Nadelholzstümpfen und in sauren Wäldern.',
-    v: { typ: 'hut', mass: 1.1, hut: { b: 42, h: 22, form: 'polster', farbe: ['#9a7650', '#bb9870'] }, unten: { typ: 'roehren', farbe: '#e8c4bf' }, stiel: { h: 52, b: 11, fuss: 13, bauch: 5, farbe: '#d9c09a', muster: 'netz', mf: '#6b4a2e' } },
+    v: { typ: 'hut', mass: 1.1, hut: { b: 42, h: 22, form: 'polster', farbe: ['#8a6a44', '#a88a62'] }, unten: { typ: 'roehren', farbe: '#e8c4bf' }, stiel: { h: 52, b: 11, fuss: 13, bauch: 5, farbe: '#d9c09a', muster: 'netz', mf: '#6b4a2e' } },
   },
   {
     id: 'maronenroehrling', name: 'Maronenröhrling', latein: 'Imleria badia', familie: 'Dickröhrlingsverwandte',
@@ -176,7 +176,7 @@ const P = [
     gift: '—',
     doppel: ['gallenroehrling'], hinweis: 'Schwarze Schuppen am Stiel: Raufuss. Alle Raufüsse gelten gegart als essbar.',
     info: 'Wird im Alter schwammig – am besten jung sammeln. Trocknet hervorragend.',
-    v: { typ: 'hut', mass: 1.0, hut: { b: 37, h: 20, form: 'polster', farbe: ['#836446', '#a6875f'] }, unten: { typ: 'roehren', farbe: '#e5ddd0' }, stiel: { h: 70, b: 6.5, fuss: 9, farbe: '#eeeae2', muster: 'schuppen', mf: '#2b2622' } },
+    v: { typ: 'hut', mass: 1.0, hut: { b: 37, h: 20, form: 'polster', farbe: ['#76685a', '#968876'] }, unten: { typ: 'roehren', farbe: '#e5ddd0' }, stiel: { h: 70, b: 6.5, fuss: 9, farbe: '#eeeae2', muster: 'schuppen', mf: '#2b2622' } },
   },
   {
     id: 'butterpilz', name: 'Butterpilz', latein: 'Suillus luteus', familie: 'Schmierröhrlingsverwandte',
@@ -431,7 +431,7 @@ const P = [
     gift: '—',
     doppel: ['ziegelroter-risspilz', 'kegelhuetiger-knollenblaetterpilz'], hinweis: 'Mehlgeruch! Der Ziegelrote Risspilz wächst zur selben Zeit am selben Ort.',
     info: 'Erscheint traditionell um den Georgstag (23. April) – in England heisst er „St George’s Mushroom“.',
-    v: { typ: 'hut', mass: 0.9, hut: { b: 34, h: 17, form: 'polster', farbe: ['#f2ead6', '#e4d9be'], schief: 0.06 }, unten: { typ: 'lamellen', farbe: '#f6f2e6', dicht: true }, stiel: { h: 34, b: 9, fuss: 9.5, farbe: '#f3ecdc' } },
+    v: { typ: 'hut', mass: 0.9, hut: { b: 34, h: 17, form: 'polster', farbe: ['#eee0bc', '#ddcca2'], schief: 0.06 }, unten: { typ: 'lamellen', farbe: '#f6f2e6', dicht: true }, stiel: { h: 34, b: 9, fuss: 9.5, farbe: '#f3ecdc' } },
   },
   {
     id: 'ziegelroter-risspilz', name: 'Ziegelroter Risspilz', latein: 'Inosperma erubescens', familie: 'Risspilzverwandte',
@@ -482,7 +482,7 @@ const P = [
     gift: '—',
     doppel: ['birkenreizker', 'kahler-krempling'], hinweis: 'Karottenrote Milch – kein anderer Milchling hat sie.',
     info: 'Der Urin färbt sich nach dem Verzehr rötlich – harmlos, aber verblüffend.',
-    v: { typ: 'hut', mass: 0.9, hut: { b: 36, h: 12, form: 'vertieft', farbe: ['#e0782a', '#f09a4a'], muster: 'zonen', mf: '#c4561a', flecken: '#5a8a5a' }, unten: { typ: 'lamellen', farbe: '#f08a3a' }, stiel: { h: 30, b: 8, fuss: 7, farbe: '#f0a05a', muster: 'gruben', mf: '#d4661a' } },
+    v: { typ: 'hut', mass: 0.9, hut: { b: 36, h: 12, form: 'vertieft', farbe: ['#d8661e', '#ee8a3a'], muster: 'zonen', mf: '#a8420e', flecken: '#5a8a5a' }, unten: { typ: 'lamellen', farbe: '#f08a3a' }, stiel: { h: 30, b: 8, fuss: 7, farbe: '#f0a05a', muster: 'gruben', mf: '#d4661a' } },
   },
   {
     id: 'birkenreizker', name: 'Birkenreizker', latein: 'Lactarius torminosus', familie: 'Täublingsverwandte',

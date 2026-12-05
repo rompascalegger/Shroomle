@@ -5,6 +5,7 @@ import { S } from '../state.js';
 import { monat } from '../regeln.js';
 import { esc, essIcon, sterneHTML, AUS } from '../karte.js';
 import { h } from './dom.js';
+import { HINWEIS_KURZ, hinweisLink } from './hinweis.js';
 import { Sound } from '../audio.js';
 
 let auswahl = null;
@@ -75,7 +76,8 @@ export function lexikonZeigen(container, id = null) {
         <section><h4>Wissenswert</h4><p>${esc(p.info)}</p></section>
         <section class="lex-eigen"><h4>Deine Funde</h4><p><b>${e.n}</b> gefunden · <b>${e.richtig}</b> richtig bestimmt · <b>${e.leuchtend}</b> leuchtend · Ausführungen: ${Object.entries(e.aus || {}).filter(([, v]) => v).map(([k, v]) => `${AUS[k].name} ×${v}`).join(', ')}</p></section>
       </div>
-      <p class="hinweis-recht">Shroomle ist ein Lernspiel und ersetzt keine Pilzkontrolle. Iss nie einen Pilz, den eine Fachperson nicht geprüft hat.</p>`;
+      <p class="hinweis-recht">${HINWEIS_KURZ}</p>`;
+    detail.append(hinweisLink());
     detail.querySelectorAll('.doppel[data-id]').forEach((b) => b.addEventListener('click', () => { auswahl = b.dataset.id; Sound.klick(); lexikonZeigen(container); }));
   }
   container.replaceChildren(h('div', { class: 'lexikon' }, [liste, detail]));

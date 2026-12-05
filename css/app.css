@@ -76,7 +76,11 @@ h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; margin: 0 0 .4
 
 /* Seiten (Atlas, Lexikon, Ausrüstung) */
 .seite-offen .auftraege { display: none; }
-.seite { position: fixed; inset: 0; z-index: 2500; background: radial-gradient(1200px 700px at 20% 0%, rgba(60, 90, 70, .35), transparent 60%), rgba(6, 10, 12, .94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .35s; }
+/* Der Wald wird nicht gezeichnet, solange eine Seite offen ist (nach dem Einblenden) */
+#wald { transition: visibility 0s 0s; }
+.seite-offen #wald { visibility: hidden; transition: visibility 0s .4s; }
+.seite-offen #wald * { animation-play-state: paused !important; }
+.seite { position: fixed; inset: 0; z-index: 2500; background: radial-gradient(1200px 700px at 20% 0%, rgba(60, 90, 70, .35), transparent 60%), rgba(6, 10, 12, .97); opacity: 0; pointer-events: none; transition: opacity .35s; }
 .seite.an { opacity: 1; pointer-events: auto; }
 .seite-zu { top: 120px; right: 16px; position: fixed; }
 @media (min-width: 1100px) { .seite-zu { top: 70px; } }
@@ -357,3 +361,30 @@ h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; margin: 0 0 .4
 .gebiet-ausr { display: flex; gap: 8px; margin-top: 4px; font-size: 12px; }
 .gebiet-ausr i { font-style: normal; padding: 2px 6px; border-radius: 99px; background: rgba(0, 0, 0, .35); }
 .gebiet-karte .hier { position: absolute; top: 10px; right: 10px; font-style: normal; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 99px; background: var(--gold); color: #1e1408; }
+
+.atlas-raster { position: relative; }
+.atlas-raster .karte { transition: transform .28s cubic-bezier(.2, .9, .3, 1.2); }
+
+/* Sicherheitshinweis */
+.start-hinweis { width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(255, 170, 70, .1); border: 1px solid rgba(255, 170, 70, .4); text-align: left; font-size: 13.5px; display: grid; gap: 8px; margin-bottom: 6px; }
+.start-hinweis p { margin: 0; }
+.start-bestaetigen { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; font-weight: 800; }
+.start-bestaetigen input { width: 18px; height: 18px; margin-top: 1px; accent-color: #e8b85a; flex: none; }
+.hinweis-link { justify-self: start; border: 0; background: none; padding: 0; color: #ffc47a; font-weight: 800; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.dlg-hinweis { width: min(680px, 100%); }
+.hinweis-dlg { display: grid; gap: 4px; font-size: 14.5px; line-height: 1.5; }
+.hinweis-dlg h2 { color: #ffc47a; }
+.hinweis-dlg h3 { margin-top: 10px; color: var(--gold); font-size: 1.05rem; }
+.hinweis-dlg ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 5px; }
+.hinweis-lead { padding: 10px 12px; border-radius: 10px; background: rgba(255, 90, 90, .14); border: 1px solid rgba(255, 90, 90, .45); color: #ffd0d0; }
+.hinweis-dlg .notruf { list-style: none; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, .05); }
+.hinweis-haftung { font-size: 12.5px; color: var(--leise); }
+.hinweis-dlg .btn { justify-self: center; margin-top: 10px; min-width: 160px; }
+.erg-sicher { margin: 0; font-size: 12.5px; color: #ffc47a; }
+
+.pilz-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pilz-tag { padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 900; border: 1px solid; }
+.t-klassiker { color: #ffe08a; border-color: rgba(255, 224, 138, .5); background: rgba(255, 224, 138, .1); }
+.t-verwechselbar { color: #ff9a8a; border-color: rgba(255, 120, 100, .55); background: rgba(255, 120, 100, .12); }
+.t-raritaet { color: #d9a8ff; border-color: rgba(200, 150, 255, .5); background: rgba(200, 150, 255, .1); }
+.t-saison { color: #b8e08a; border-color: rgba(160, 220, 120, .45); background: rgba(160, 220, 120, .1); }

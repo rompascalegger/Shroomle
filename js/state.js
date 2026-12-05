@@ -17,6 +17,7 @@ export function neuerStand() {
     stats: { richtig: 0, falsch: 0, gekocht: 0, eulen: 0, toedlichErkannt: 0, artRichtig: 0, besteMahlzeit: 0 },
     einst: { volumen: 0.6, aus: false, musik: true, atmo: true },
     gesehenIntro: false,
+    hinweisBestaetigt: false,
   };
 }
 

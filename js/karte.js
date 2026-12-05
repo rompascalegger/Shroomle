@@ -34,12 +34,19 @@ export function essIcon(e) {
 }
 export const sterneHTML = (w) => `<span class="sterne">${'★'.repeat(w)}<i>${'★'.repeat(5 - w)}</i></span>`;
 
-// Bild-Cache, damit der Atlas schnell bleibt
+// Bild-Cache: Die Zeichnung wird einmal als SVG-Bild (data-URL) erzeugt und als <img> eingesetzt.
+// Das spart zehntausende DOM-Elemente im Atlas; der Browser rendert das Bild nur einmal.
 const bildCache = new Map();
-function kartenBild(id, seed = 5) {
-  const k = id + ':' + seed;
-  if (!bildCache.has(k)) bildCache.set(k, pilzBild(PILZ[id], { g: 1, seed, laub: true }).svg);
+function bildUrl(id, seed, mitLaub) {
+  const k = `${id}:${seed}:${mitLaub}`;
+  if (!bildCache.has(k)) bildCache.set(k, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(pilzBild(PILZ[id], { g: 1, seed, laub: mitLaub }).svg.replace('<svg ', '<svg width="400" height="400" ')));
   return bildCache.get(k);
+}
+function kartenBild(id, seed = 5) {
+  return `<img class="k-img" src="${bildUrl(id, seed, true)}" alt="" draggable="false" decoding="async">`;
+}
+function silhouetteBild(id) {
+  return `<img class="k-img silhouette" src="${bildUrl(id, 9, false)}" alt="" draggable="false" decoding="async" loading="lazy">`;
 }
 
 export function karteHTML(id, eintrag = { n: 1 }, opts = {}) {
@@ -69,7 +76,7 @@ export function karteHTML(id, eintrag = { n: 1 }, opts = {}) {
  <div class="k-glanz"></div>
  ${opts.gesperrt ? `<div class="k-schloss"><b>🔒</b><span>${AUS[aus].name}</span><small>noch nicht gefunden</small></div>` : ''}
 </div>
-<div class="k-hinten">${rueckseite()}</div>
+<div class="k-hinten">${opts.ohneRueckseite ? '' : rueckseite()}</div>
 </div></div></div>`;
 }
 
@@ -118,7 +125,7 @@ function rueckseite() {
 export function leereKarteHTML(id) {
   const p = PILZ[id];
   const sel = SELTENHEIT[p.selten];
-  return `<div class="karte leer sel-${p.selten}" style="--b:${sel.groesse}px;--selc:${sel.farbe}" data-id="${id}"><div class="k-dreh"><div class="k-flip"><div class="k-vorne"><div class="leer-innen"><div class="leer-bild">${kartenBild(id, 9).replace('class="pilz-svg"', 'class="pilz-svg silhouette"')}</div><b>#${String(p.nr).padStart(3, '0')}</b><span>${esc(sel.name)}</span><em>?</em></div></div></div></div></div>`;
+  return `<div class="karte leer sel-${p.selten}" style="--b:${sel.groesse}px;--selc:${sel.farbe}" data-id="${id}"><div class="k-dreh"><div class="k-flip"><div class="k-vorne"><div class="leer-innen"><div class="leer-bild">${silhouetteBild(id)}</div><b>#${String(p.nr).padStart(3, '0')}</b><span>${esc(sel.name)}</span><em>?</em></div></div></div></div></div>`;
 }
 
 // Kartengrösse für Lupe und Enthüllung: auf dem Desktop deutlich grösser, immer ganz sichtbar

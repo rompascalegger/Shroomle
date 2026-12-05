@@ -7,6 +7,7 @@ import { gebietSetzen } from '../wald.js';
 import { pilzBild } from '../pilzart.js';
 import { h, dialog, meldung, sporenWolke, fliege } from './dom.js';
 import { gerichtSVG } from './inventar.js';
+import { HINWEIS_KURZ, hinweisLink } from './hinweis.js';
 import { esc } from '../karte.js';
 import { hudAktualisieren, sporenGeben, erfahrung, ereignis, SPOREN_ICON } from '../spiel.js';
 
@@ -77,7 +78,8 @@ export function einstellungen() {
     h('h3', { text: 'Statistik' }),
     h('p', { class: 'leise', html: `Richtig bestimmt: <b>${s.stats.richtig}</b> · Falsch: <b>${s.stats.falsch}</b> · Beste Serie: <b>${s.besteSerie}</b><br>Tödliche Pilze erkannt: <b>${s.stats.toedlichErkannt}</b> · Gekocht: <b>${s.stats.gekocht}</b> · Eulen gesehen: <b>${s.stats.eulen}</b>` }),
     h('button', { class: 'btn gefahr', text: 'Spielstand löschen', onclick: () => { if (confirm('Wirklich den ganzen Spielstand löschen?')) { zuruecksetzen(); location.reload(); } } }),
-    h('p', { class: 'hinweis-recht', text: 'Shroomle ist ein Lernspiel. Es ersetzt keine Pilzkontrolle – lass gesammelte Pilze immer von einer Fachperson prüfen.' }),
+    h('p', { class: 'hinweis-recht', text: HINWEIS_KURZ }),
+    hinweisLink(),
   ]), { klasse: 'dlg-einst' });
 }
 
@@ -114,6 +116,7 @@ export function lagerfeuer() {
   const ergebnis = h('div', { class: 'koch-ergebnis' });
   dialog(h('div', { class: 'kochen' }, [
     h('h2', { text: 'Am Lagerfeuer' }),
+    h('p', { class: 'hinweis-recht', text: 'Nur im Spiel: Echte Pilze nie ohne Kontrolle durch eine Fachperson zubereiten.' }),
     h('p', { class: 'leise', text: `Korb: ${korb.length}/${korbPlatz()} · Das Gericht kommt ins Inventar. Edle Speisepilze und viele verschiedene Arten machen es wertvoller.` }),
     liste, pfanne, ergebnis, knopf,
   ]), { klasse: 'dlg-kochen' });

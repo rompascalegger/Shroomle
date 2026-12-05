@@ -9,6 +9,22 @@ import { h, dialog, meldung } from './dom.js';
 import { essIcon, sterneHTML, esc, AUS, einsVon } from '../karte.js';
 import { hudAktualisieren, sporenGeben, erfahrung, fundEintragen, ereignis, belohnungsEffekt, SPOREN_ICON } from '../spiel.js';
 import { zeremonie } from './zeremonie.js';
+import { verwechslung } from '../aehnlichkeit.js';
+import { inSaison } from '../pilze.js';
+import { monat } from '../regeln.js';
+
+// Bekannte Arten, die fast jede Person schon gesehen hat
+const KLASSIKER = new Set(['fliegenpilz', 'steinpilz', 'pfifferling', 'parasol', 'maronenroehrling', 'wiesenchampignon', 'hallimasch', 'schopftintling', 'riesenbovist', 'speisemorchel', 'krause-glucke', 'austernseitling', 'stinkmorchel', 'gruener-knollenblaetterpilz', 'birkenpilz', 'zunderschwamm', 'judasohr', 'schwefelporling']);
+// Tags vor der Ernte: verraten nicht, ob der Pilz essbar ist
+function tagsHTML(p) {
+  const t = [];
+  if (KLASSIKER.has(p.id)) t.push(['klassiker', '★ Klassiker']);
+  const v = verwechslung(p.id);
+  if (v && v.wert >= 0.8) t.push(['verwechselbar', '⚠ Leicht verwechselbar']);
+  if (p.selten >= 5) t.push(['raritaet', '✦ Rarität']);
+  if (inSaison(p, monat())) t.push(['saison', '🍂 In Saison']);
+  return t.length ? `<div class="pilz-tags">${t.map(([k, txt]) => `<span class="pilz-tag t-${k}">${txt}</span>`).join('')}</div>` : '';
+}
 
 const UNTEN_NAME = { lamellen: 'Lamellen', roehren: 'Röhren mit Poren', leisten: 'Leisten (keine echten Lamellen)', stacheln: 'Stacheln', glatt: 'Glatt bis runzelig' };
 function unterseiteText(p) {
@@ -74,7 +90,7 @@ export function bestimmen(pilz) {
 
   // ----- Seite -----
   const seite = h('div', { class: 'best-seite' });
-  const kopf = h('div', { class: 'best-kopf', html: `<h3>Unbekannter Pilz</h3><p class="leise">${GEBIETE[s.gebiet].name} · ${stadium}${pilz.leuchtend ? ' · <b class="leucht-text">leuchtend!</b>' : ''}</p>` });
+  const kopf = h('div', { class: 'best-kopf', html: `<h3>Unbekannter Pilz</h3><p class="leise">${GEBIETE[s.gebiet].name} · ${stadium}${pilz.leuchtend ? ' · <b class="leucht-text">leuchtend!</b>' : ''}</p>${tagsHTML(p)}` });
   const wahl = h('div', { class: 'wahl' }, ['e', 'u', 'g', 't'].map((k) => h('button', {
     class: 'wahl-btn w-' + k, style: `--wc:${ESS[k].farbe}`, html: `${essIcon(k)}<span>${ESS[k].name}</span>`,
     disabled: !kannPfluecken, onclick: () => antworten(k),
@@ -168,6 +184,7 @@ export function bestimmen(pilz) {
         <div class="erg-name"><b>${esc(p.name)}</b> <i>${esc(p.latein)}</i></div>
         <div class="erg-ess" style="--wc:${e.farbe}">${essIcon(p.ess)} ${e.name}${p.ess === 'e' ? ' ' + sterneHTML(p.wert) : ''}${p.gegart ? ' <small>nur gut gegart!</small>' : ''}</div>
         <p class="erg-hinweis">${esc(p.hinweis)}</p>
+        ${p.ess === 'e' ? '<p class="erg-sicher">⚠ Nur im Spiel essbar: Echte Funde immer von einer Pilzkontrolle prüfen lassen.</p>' : ''}
         ${p.ess === 'g' || p.ess === 't' ? `<p class="erg-gift">☠ ${esc(p.gift)}</p>` : ''}
         ${korbText}
         ${kennerText}

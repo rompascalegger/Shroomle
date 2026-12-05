@@ -12,6 +12,7 @@ import { ausruestungZeigen, einstellungen, lagerfeuer } from './ui/laden.js';
 import { inventarZeigen, genussTick } from './ui/inventar.js';
 import { meldung, schwebeText, sporenWolke } from './ui/dom.js';
 import { pilzBild } from './pilzart.js';
+import { hinweisZeigen } from './ui/hinweis.js';
 
 laden();
 const erstattet = ausruestungUmstellen();
@@ -72,7 +73,14 @@ const start = document.getElementById('start');
 const m = mondInfo();
 start.querySelector('.start-pilz').innerHTML = pilzBild('fliegenpilz', { g: 1, seed: 2, laub: true }).svg;
 start.querySelector('.start-mond').textContent = `Heute Nacht: ${m.name}${m.bonus ? ' · ' + m.bonus : ''}`;
-start.querySelector('.start-los').addEventListener('click', () => {
+// Beim ersten Start muss der Sicherheitshinweis bestätigt werden
+const losKnopf = start.querySelector('.start-los');
+const bestaetigen = start.querySelector('.start-bestaetigen input');
+if (S().hinweisBestaetigt) start.querySelector('.start-bestaetigen').remove();
+else { losKnopf.disabled = true; bestaetigen.addEventListener('change', () => { losKnopf.disabled = !bestaetigen.checked; }); }
+start.querySelector('.start-hinweis-mehr').addEventListener('click', () => hinweisZeigen());
+losKnopf.addEventListener('click', () => {
+  if (!S().hinweisBestaetigt) { if (!bestaetigen.checked) return; S().hinweisBestaetigt = true; speichern(); }
   entsperren();
   Sound.rascheln(1.5);
   start.classList.add('weg');

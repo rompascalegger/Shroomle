@@ -425,6 +425,12 @@ function trichter(c, g, k = {}) {
   const innen = v.tief ? c.radGrad([[0, '#060505'], [0.6, dunkel(f0, 0.3)], [1, f1]], 0, yR + ry * 0.2, W) : c.radGrad([[0, dunkel(f0, 0.25)], [0.5, f0], [1, f1]], 0, yR, W);
   let s2 = `<path d="${oben}" fill="${innen}" stroke="${dunkel(f1, 0.35)}" stroke-width="${n(0.8 * s)}"/>`;
   if (H0.glanz) s2 += `<ellipse cx="${n(-W * 0.35)}" cy="${n(yR - ry * 0.3)}" rx="${n(W * 0.25)}" ry="${n(ry * 0.2)}" fill="#fff" opacity=".35"/>`;
+  if (H0.bereift) {
+    // weisslicher Reif wie Puderzucker
+    let reif = `<path d="${oben}" fill="#ffffff" opacity=".35"/>`;
+    for (let i = 0; i < (c.detail ? 70 : 30); i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()); reif += `<circle cx="${n(Math.cos(a) * W * d * 0.95)}" cy="${n(yR + Math.sin(a) * ry * d * 0.9)}" r="${n(0.4 + r() * 0.7)}" fill="#fff" opacity="${n(0.5 + r() * 0.5)}"/>`; }
+    s2 += `<g ${c.clip(oben)}>${reif}</g>`;
+  }
   // Randdicke vorne
   let randV = ''; for (let i = 0; i <= 24; i++) randV += `${i ? 'L' : 'M'}${P(...randPkt(Math.PI - (i / 24) * Math.PI))}`;
   s2 += `<path d="${randV}" fill="none" stroke="${hell(f1, 0.15)}" stroke-width="${n(1.2 * s)}" opacity=".7"/>`;

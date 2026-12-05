@@ -2,6 +2,16 @@
 
 Ein gemütlich-unheimlicher, nächtlicher Pilzspaziergang für playle.io. Pilze wachsen langsam aus dem Waldboden. Man untersucht sie, schätzt ein, ob sie essbar, ungeniessbar, giftig oder tödlich giftig sind, und sammelt sie als Karten im Pilzatlas.
 
+## ⚠ Wichtiger Sicherheitshinweis
+
+**Iss niemals einen Pilz aufgrund der Informationen, Bilder oder Spielergebnisse in Shroomle.**
+
+Shroomle ist ein Lern- und Unterhaltungsspiel. Die Angaben zu Merkmalen, Speisewert, Giftigkeit, Lebensraum und Saison wurden sorgfältig nach gängiger Fachliteratur zusammengestellt und so genau wie möglich beschrieben. Trotzdem sind die Zeichnungen vereinfacht, die Texte können Fehler enthalten, und das Wissen über die Giftigkeit von Pilzen ändert sich. Viele tödlich giftige Pilze haben essbare Doppelgänger – ein richtiges Ergebnis im Spiel heisst nicht, dass man einen Pilz in der Natur sicher bestimmen kann.
+
+Lass jeden selbst gesammelten Pilz vor dem Verzehr von einer amtlichen Pilzkontrolle oder geprüften Pilzsachverständigen kontrollieren (Schweiz: VAPKO, Deutschland: DGfM, Österreich: Pilzberatungsstellen). Bei Verdacht auf eine Vergiftung sofort ärztliche Hilfe holen: Schweiz Tox Info Suisse 145, Deutschland regionaler Giftnotruf oder 112, Österreich Vergiftungsinformationszentrale 01 406 43 43.
+
+Die Nutzung erfolgt auf eigene Verantwortung; für Schäden aus dem Verzehr von Pilzen wird keine Haftung übernommen. Im Spiel steht der Hinweis auf dem Startbildschirm (beim ersten Start muss er bestätigt werden), in den Einstellungen, im Lexikon und bei jedem als essbar bestimmten Pilz.
+
 ## Starten
 
 Reines HTML, CSS und JavaScript (ES-Module), ohne Build-Schritt:
@@ -32,7 +42,6 @@ Dann `http://localhost:8150` öffnen.
 - Der echte Monat bestimmt, welche Arten in Saison sind (doppelt so häufig). Die echte Mondphase steht am Himmel: Vollmond macht seltene Pilze häufiger, Neumond leuchtende.
 - Das Lexikon zeigt für jede entdeckte Art einen vollständigen Steckbrief.
 
-Shroomle ist ein Lernspiel und ersetzt keine Pilzkontrolle.
 
 ## Aufbau
 

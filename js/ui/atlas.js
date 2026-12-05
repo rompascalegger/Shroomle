@@ -35,10 +35,14 @@ export function atlasZeigen(container, { zumLexikon }) {
     const anz = alle.filter((p) => s.funde[p.id]).length;
     const sel = SELTENHEIT[st];
     const raster = h('div', { class: 'atlas-raster' });
-    raster.innerHTML = arten.map((p) => (s.funde[p.id] ? karteHTML(p.id, s.funde[p.id]) : leereKarteHTML(p.id))).join('');
+    raster.innerHTML = arten.map((p) => (s.funde[p.id] ? karteHTML(p.id, s.funde[p.id], { ohneRueckseite: true }) : leereKarteHTML(p.id))).join('');
     raster.querySelectorAll('.karte').forEach((el) => {
-      if (!el.classList.contains('leer')) bindeNeigung(el, { maxNeigung: 12 });
-      el.addEventListener('click', () => { if (el.classList.contains('leer')) { Sound.klick(); el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 260 }); return; } kartenLupe(el.dataset.id, zumLexikon); });
+      el.classList.add('statisch');
+      if (el.classList.contains('leer')) {
+        el.addEventListener('click', () => { Sound.klick(); el.animate([{ translate: '0' }, { translate: '-5px' }, { translate: '5px' }, { translate: '0' }], { duration: 260 }); });
+        return;
+      }
+      kartenBedienung(el, () => kartenLupe(el.dataset.id, zumLexikon));
     });
     abschnitte.push(h('section', { class: 'atlas-stufe', style: `--selc:${sel.farbe}` }, [
       h('h3', { html: `<span class="stufen-punkte">${'<i></i>'.repeat(st)}</span>${sel.name} <small>${anz}/${alle.length}</small>` }),
@@ -46,6 +50,46 @@ export function atlasZeigen(container, { zumLexikon }) {
     ]));
   }
   container.replaceChildren(kopf, chips, legende, ...abschnitte);
+}
+
+// ---------- Bedienung der Atlaskarten ----------
+// Maus: Drüberfahren vergrössert und rendert die Karte voll, Bewegen lässt sie schimmern, Klick öffnet die Lupe.
+// Touch: erster Tipp vergrössert, Ziehen lässt schimmern, zweiter Tipp öffnet die Lupe, Tipp daneben schliesst.
+let aktiveKarte = null;
+function aktivieren(el) {
+  if (aktiveKarte && aktiveKarte !== el) aktiveKarte.classList.remove('aktiv');
+  aktiveKarte = el;
+  const r = el.getBoundingClientRect();
+  const ziel = Math.min(380, innerWidth * 0.78, (innerHeight - 140) / 1.4);
+  const zoom = Math.max(1.15, Math.min(2.2, ziel / r.width));
+  el.style.setProperty('--zoom', zoom.toFixed(3));
+  // Ursprung so wählen, dass die vergrösserte Karte im Bild bleibt
+  const ox = r.left < innerWidth * 0.25 ? 0 : r.right > innerWidth * 0.75 ? 100 : 50;
+  const oy = r.top < innerHeight * 0.3 ? 0 : r.bottom > innerHeight * 0.75 ? 100 : 50;
+  el.style.transformOrigin = `${ox}% ${oy}%`;
+  el.classList.add('aktiv');
+}
+function deaktivieren(el) { el.classList.remove('aktiv'); if (aktiveKarte === el) aktiveKarte = null; }
+document.addEventListener('pointerdown', (e) => { if (aktiveKarte && !aktiveKarte.contains(e.target)) deaktivieren(aktiveKarte); }, true);
+document.addEventListener('scroll', () => { if (aktiveKarte && matchMedia('(pointer: coarse)').matches) deaktivieren(aktiveKarte); }, { capture: true, passive: true });
+
+function kartenBedienung(el, oeffnen) {
+  bindeNeigung(el, { maxNeigung: 14 });
+  let touch = false, warAktiv = false, gezogen = false, sx = 0, sy = 0;
+  el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') aktivieren(el); });
+  el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') deaktivieren(el); });
+  el.addEventListener('pointerdown', (e) => {
+    touch = e.pointerType !== 'mouse';
+    warAktiv = el.classList.contains('aktiv');
+    gezogen = false; sx = e.clientX; sy = e.clientY;
+    if (touch && !warAktiv) aktivieren(el);
+  });
+  el.addEventListener('pointermove', (e) => { if (touch && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) gezogen = true; });
+  el.addEventListener('click', () => {
+    if (touch && (!warAktiv || gezogen)) return;
+    deaktivieren(el);
+    oeffnen();
+  });
 }
 
 export function kartenLupe(id, zumLexikon) {

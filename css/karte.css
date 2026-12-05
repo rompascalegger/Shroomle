@@ -3,13 +3,15 @@
 
 .karte { --b: 180px; width: var(--b); aspect-ratio: 5 / 7; container-type: inline-size; perspective: 1000px; position: relative; flex: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .k-dreh { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-.k-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2, .9, .25, 1); }
+.k-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s ease-in-out; }
 .karte.gedreht .k-flip { transform: rotateY(180deg); }
 .k-vorne, .k-hinten { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 5cqw; overflow: hidden; box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, .55), 0 0 0 .3cqw rgba(0, 0, 0, .6); }
-.k-hinten { transform: rotateY(180deg); }
-/* Sicherheitsnetz: Die jeweils abgewandte Seite wird zur Hälfte der Drehung unsichtbar (manche Browser ignorieren backface-visibility bei Ebenen mit Filtern) */
-.k-vorne { transition: visibility 0s .2s; }
-.k-hinten { visibility: hidden; transition: visibility 0s .2s; }
+.k-vorne { transform: translateZ(.1px); }
+.k-hinten { transform: rotateY(180deg) translateZ(.1px); }
+/* Sicherheitsnetz: Die abgewandte Seite wird genau bei der halben Drehung (90°) unsichtbar.
+   Manche Browser ignorieren backface-visibility bei Ebenen mit Mischmodi und Filtern und zeigen sonst die gespiegelte Vorderseite. */
+.k-vorne { transition: visibility 0s .35s; }
+.k-hinten { visibility: hidden; transition: visibility 0s .35s; }
 .karte.gedreht .k-vorne { visibility: hidden; }
 .karte.gedreht .k-hinten { visibility: visible; }
 
@@ -41,7 +43,7 @@
   box-shadow: 0 0 0 .6cqw rgba(0, 0, 0, .55), 0 0 0 .9cqw rgba(255, 255, 255, .1); }
 .k-bild::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(180deg, transparent, #22301c 40%, #131c10); }
 .k-bild-inhalt { position: absolute; inset: 4% 6% 2%; transform: translate(calc(var(--dx, 0) * -5%), calc(var(--dy, 0) * -4%)); }
-.k-bild-inhalt svg { width: 100%; height: 100%; display: block; }
+.k-bild-inhalt svg, .k-bild-inhalt img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; }
 .k-ess { position: absolute; left: 2cqw; bottom: 2cqw; z-index: 3; width: 11cqw; height: 11cqw; border-radius: 50%; display: grid; place-items: center; color: var(--essc);
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .25), rgba(10, 12, 10, .85) 60%); border: .6cqw solid var(--essc); box-shadow: 0 0 2.5cqw color-mix(in srgb, var(--essc) 55%, transparent); }
 .k-ess svg { width: 62%; height: 62%; }
@@ -111,7 +113,7 @@
 .holo-ghost .k-rahmen { background: linear-gradient(135deg, #dfe8f5, #ffffff 25%, #b8c6da 45%, #ffffff 60%, #c9d4e6 80%, #f2f6fb); filter: saturate(.6); }
 .holo-ghost .k-rahmen::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(110deg, hsl(0 100% 85%) 0%, hsl(60 100% 85%) 3%, hsl(140 100% 85%) 6%, hsl(200 100% 88%) 9%, hsl(270 100% 88%) 12%, hsl(330 100% 88%) 15%, hsl(360 100% 85%) 18%) var(--px, 50%) var(--py, 50%) / 300% 300%; mix-blend-mode: soft-light; opacity: calc(.4 + var(--glanz, 0) * .5); }
 .holo-ghost .k-bild { background: radial-gradient(70% 55% at 50% 40%, #4a5470, #1c2030 70%); }
-.holo-ghost .k-bild-inhalt svg { opacity: .85; filter: saturate(.2) brightness(1.25) drop-shadow(5px -4px 0 rgba(200, 230, 255, .45)) drop-shadow(-5px 4px 0 rgba(255, 205, 255, .35)) drop-shadow(0 0 8px rgba(220, 240, 255, .9)); animation: geist 4s ease-in-out infinite; }
+.holo-ghost .k-bild-inhalt img { opacity: .85; filter: saturate(.2) brightness(1.25) drop-shadow(5px -4px 0 rgba(200, 230, 255, .45)) drop-shadow(-5px 4px 0 rgba(255, 205, 255, .35)) drop-shadow(0 0 8px rgba(220, 240, 255, .9)); animation: geist 4s ease-in-out infinite; }
 @keyframes geist { 50% { opacity: .62; transform: translateY(-2%); } }
 .holo-ghost .k-holo { display: block; z-index: 2; background-image: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, .75) calc(var(--px, 50%) - 6%), rgba(190, 225, 255, .8) var(--px, 50%), rgba(255, 215, 255, .7) calc(var(--px, 50%) + 6%), transparent 75%), repeating-linear-gradient(0deg, rgba(255, 255, 255, .12) 0 1px, transparent 1px 4px), var(--glitzer); background-size: 100% 100%, 100% 100%, 90px 90px; mix-blend-mode: overlay; opacity: calc(.55 + var(--glanz, 0) * .45); }
 .holo-ghost .k-secret { display: block; z-index: 5; border-radius: inherit; background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, .45), rgba(200, 220, 255, .12) 35%, transparent 65%); mix-blend-mode: screen; opacity: calc(.3 + var(--glanz, 0) * .6); }
@@ -137,8 +139,25 @@
 .karte.leer .k-vorne { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .025) 0 2cqw, transparent 2cqw 4cqw), linear-gradient(180deg, #121a16, #090e0b); border: .6cqw dashed color-mix(in srgb, var(--selc) 45%, transparent); box-shadow: none; }
 .leer-innen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; color: rgba(255, 255, 255, .45); font: 800 4cqw/1 var(--f-ui); }
 .leer-bild { width: 70%; height: 50%; opacity: .5; }
-.leer-bild svg { width: 100%; height: 100%; }
+.leer-bild svg, .leer-bild img { width: 100%; height: 100%; object-fit: contain; }
 .leer-innen em { font: 700 14cqw/1 var(--f-display); font-style: normal; color: color-mix(in srgb, var(--selc) 60%, transparent); }
 .leer-innen span { color: var(--selc); opacity: .8; }
 
-@media (prefers-reduced-motion: reduce) { .sel-6 .k-rahmen, .holo-secret .k-vorne::after, .holo-ghost .k-bild-inhalt svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sel-6 .k-rahmen, .holo-secret .k-vorne::after, .holo-ghost .k-bild-inhalt img { animation: none; } }
+
+/* ---------- Atlas: statische Karten, die aktive Karte wird gross und voll gerendert ---------- */
+.karte.statisch { content-visibility: auto; contain-intrinsic-size: auto var(--b) auto calc(var(--b) * 1.4); transition: transform .28s cubic-bezier(.2, .9, .3, 1.2), filter .2s; }
+.karte.statisch:not(.aktiv) .k-holo, .karte.statisch:not(.aktiv) .k-secret, .karte.statisch:not(.aktiv) .k-rh, .karte.statisch:not(.aktiv) .k-glanz,
+.karte.statisch:not(.aktiv) .k-rahmen::before, .karte.statisch:not(.aktiv) .k-rahmen::after, .karte.statisch:not(.aktiv) .k-panel::before, .karte.statisch:not(.aktiv) .k-vorne::after { display: none !important; }
+.karte.statisch:not(.aktiv) *, .karte.statisch:not(.aktiv) *::before, .karte.statisch:not(.aktiv) *::after { animation: none !important; }
+.karte.statisch:not(.aktiv) .k-dreh { transform: none; }
+.karte.statisch:not(.aktiv) .k-vorne { box-shadow: 0 1.5cqw 4cqw rgba(0, 0, 0, .5); }
+/* Ausführung im Ruhezustand nur als feiner Farbsaum angedeutet */
+.karte.statisch:not(.aktiv).holo-reverse .k-vorne { box-shadow: 0 0 0 .6cqw #b8d4ff, 0 1.5cqw 4cqw rgba(0, 0, 0, .5); }
+.karte.statisch:not(.aktiv).holo-color .k-vorne { box-shadow: 0 0 0 .6cqw #ffc47a, 0 1.5cqw 4cqw rgba(0, 0, 0, .5); }
+.karte.statisch:not(.aktiv).holo-holo .k-vorne { box-shadow: 0 0 0 .6cqw #d8a0ff, 0 1.5cqw 4cqw rgba(0, 0, 0, .5); }
+.karte.statisch:not(.aktiv).holo-secret .k-vorne { box-shadow: 0 0 0 .6cqw #ff8ad8, 0 0 4cqw rgba(255, 95, 210, .35); }
+.karte.statisch:not(.aktiv).holo-ghost .k-vorne { box-shadow: 0 0 0 .6cqw #fff, 0 0 4cqw rgba(220, 240, 255, .4); }
+.karte.statisch.aktiv { transform: scale(var(--zoom, 1.45)); z-index: 30; content-visibility: visible; cursor: zoom-in; }
+.karte.statisch.aktiv .k-vorne { box-shadow: 0 4cqw 12cqw rgba(0, 0, 0, .7); }
+@media (pointer: coarse) { .karte.statisch.aktiv { touch-action: none; } }
