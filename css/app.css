@@ -330,3 +330,24 @@ h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; margin: 0 0 .4
 .lade { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: var(--bg); color: var(--leise); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+/* Inventar und Genuss */
+.hud-btn .badge.leer { opacity: .4; }
+.hud-btn.puls { animation: puls .4s ease-out; }
+.hud-genuss { display: none; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 99px; background: rgba(10, 14, 20, .7); border: 1px solid rgba(255, 180, 90, .45); color: #ffd27a; font-weight: 900; }
+.hud-genuss.an { display: inline-flex; }
+.genuss-box { margin: 12px 0; padding: 12px 16px; border-radius: 14px; background: rgba(255, 180, 90, .1); border: 1px solid rgba(255, 180, 90, .35); }
+.inventar-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+.leer-text { grid-column: 1 / -1; padding: 40px 0; text-align: center; }
+.gericht-karte { display: grid; gap: 6px; padding: 14px; border-radius: 18px; text-align: center; background: radial-gradient(120% 80% at 50% 0%, rgba(255, 170, 80, .14), transparent 60%), var(--panel); border: 1px solid var(--rand); }
+.gk-bild { height: 110px; display: grid; place-items: center; }
+.gericht-svg { width: 100%; height: 100%; overflow: visible; }
+.gk-name { font: 700 1.05rem/1.2 var(--f-display); color: var(--gold); }
+.gk-sterne { color: #ffd45a; font-size: 1.2rem; letter-spacing: .08em; } .gk-sterne i { font-style: normal; color: rgba(255, 255, 255, .15); }
+.gk-zutaten { font-size: 12.5px; color: var(--leise); }
+.gk-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+.gk-knoepfe .btn { padding: 8px 6px; flex-direction: column; gap: 0; font-size: 13.5px; }
+.gk-knoepfe small { font-size: 11px; font-weight: 800; opacity: .8; }
+.flieger.gericht-flug .gericht-svg { width: 90px; height: 64px; }
+.teller-dampf { animation: dampf 2s ease-out infinite; }
+@media (min-width: 1100px) and (max-width: 1480px) { .hud-nav .hud-btn > span { display: none; } }

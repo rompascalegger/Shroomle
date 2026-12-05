@@ -9,6 +9,7 @@ import { bestimmen } from './ui/bestimmen.js';
 import { atlasZeigen } from './ui/atlas.js';
 import { lexikonZeigen } from './ui/lexikon.js';
 import { ausruestungZeigen, einstellungen, lagerfeuer } from './ui/laden.js';
+import { inventarZeigen, genussTick } from './ui/inventar.js';
 import { meldung, schwebeText, sporenWolke } from './ui/dom.js';
 import { pilzBild } from './pilzart.js';
 
@@ -33,6 +34,7 @@ function zeige(name, arg) {
   if (name === 'atlas') atlasZeigen(seiteInhalt, { zumLexikon: (id) => zeige('lexikon', id) });
   if (name === 'lexikon') lexikonZeigen(seiteInhalt, arg);
   if (name === 'ausruestung') ausruestungZeigen(seiteInhalt);
+  if (name === 'inventar') inventarZeigen(seiteInhalt);
 }
 
 document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => { Sound.klick(); zeige(ansicht === b.dataset.nav && b.dataset.nav !== 'wald' ? 'wald' : b.dataset.nav); }));
@@ -61,6 +63,8 @@ initWald(document.getElementById('wald'), {
   },
 });
 hudAktualisieren();
+genussTick();
+setInterval(genussTick, 1000);
 
 // ---------- Startbildschirm ----------
 const start = document.getElementById('start');

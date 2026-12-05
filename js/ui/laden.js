@@ -1,11 +1,12 @@
 // Ausrüstung kaufen, Gebiet wechseln, Einstellungen, Kochen am Lagerfeuer.
 import { PILZ } from '../pilze.js';
 import { S, zuruecksetzen } from '../state.js';
-import { AUSRUESTUNG, preis, GEBIETE, kochen, korbPlatz, mondInfo } from '../regeln.js';
+import { AUSRUESTUNG, preis, GEBIETE, kochen, korbPlatz, mondInfo, genussWerte } from '../regeln.js';
 import { Sound, einstellen } from '../audio.js';
 import { gebietSetzen } from '../wald.js';
 import { pilzBild } from '../pilzart.js';
-import { h, dialog, meldung, sporenWolke } from './dom.js';
+import { h, dialog, meldung, sporenWolke, fliege } from './dom.js';
+import { gerichtSVG } from './inventar.js';
 import { esc } from '../karte.js';
 import { hudAktualisieren, sporenGeben, erfahrung, ereignis, SPOREN_ICON } from '../spiel.js';
 
@@ -81,15 +82,19 @@ export function lagerfeuer() {
     Sound.brutzeln(2.4);
     setTimeout(() => {
       s.korb = [];
+      s.gerichtZaehler = (s.gerichtZaehler || 0) + 1;
+      s.inventar = s.inventar || [];
+      s.inventar.unshift({ uid: s.gerichtZaehler, name: erg.name, sterne: erg.sterne, zutaten: [...korb], wert: erg.sporen, zeit: Date.now() });
       s.stats.gekocht++;
       s.stats.besteMahlzeit = Math.max(s.stats.besteMahlzeit, erg.sterne);
       ereignis('kochen'); ereignis('sterne', erg.sterne);
       const r = pfanne.getBoundingClientRect();
       sporenWolke(r.left + r.width / 2, r.top + r.height / 2, { n: 40, farben: ['#ffd27a', '#ff9a3a', '#fff'] });
       Sound.quest();
-      ergebnis.innerHTML = `<div class="gericht"><div class="g-name">${esc(erg.name)}</div><div class="g-sterne">${'★'.repeat(erg.sterne)}<i>${'★'.repeat(5 - erg.sterne)}</i></div><div class="g-lohn">${SPOREN_ICON} +${erg.sporen} · +${erg.xp} EP</div><p class="leise">${erg.arten} verschiedene Arten · je vielfältiger und edler, desto besser</p></div>`;
+      ergebnis.innerHTML = `<div class="gericht"><div class="g-name">${esc(erg.name)}</div><div class="g-sterne">${'★'.repeat(erg.sterne)}<i>${'★'.repeat(5 - erg.sterne)}</i></div><div class="g-lohn">🎒 Im Inventar · Wert ${SPOREN_ICON} ${erg.sporen} · +${erg.xp} EP</div><p class="leise">Im Inventar kannst du es verkaufen oder geniessen: Geniessen gibt ${Math.round((genussWerte(erg.sterne).faktor - 1) * 100)} % mehr Sporen für ${genussWerte(erg.sterne).minuten} Minuten.</p></div>`;
       liste.replaceChildren();
-      sporenGeben(erg.sporen, r);
+      const ziel = document.querySelector('[data-nav="inventar"]');
+      if (ziel) fliege(r, ziel, gerichtSVG(korb, erg.sterne), { dauer: 1000, klasse: 'gericht-flug' }).then(() => { ziel.classList.remove('puls'); void ziel.offsetWidth; ziel.classList.add('puls'); Sound.korb(); hudAktualisieren(); });
       erfahrung(erg.xp);
     }, 2400);
   } });
@@ -97,7 +102,7 @@ export function lagerfeuer() {
   const ergebnis = h('div', { class: 'koch-ergebnis' });
   dialog(h('div', { class: 'kochen' }, [
     h('h2', { text: 'Am Lagerfeuer' }),
-    h('p', { class: 'leise', text: `Korb: ${korb.length}/${korbPlatz()} · Edle Speisepilze und viele verschiedene Arten geben mehr Sporen.` }),
+    h('p', { class: 'leise', text: `Korb: ${korb.length}/${korbPlatz()} · Das Gericht kommt ins Inventar. Edle Speisepilze und viele verschiedene Arten machen es wertvoller.` }),
     liste, pfanne, ergebnis, knopf,
   ]), { klasse: 'dlg-kochen' });
 }

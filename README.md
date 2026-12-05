@@ -22,7 +22,7 @@ Dann `http://localhost:8150` öffnen.
 3. **Einschätzen:** Freiwillig zuerst die Art wählen (drei Namen aus dem eigenen Atlas oder „Noch nicht entdeckt“), dann Essbar, Ungeniessbar, Giftig oder Tödlich giftig. Richtig gibt Sporen und Erfahrung, die Serie erhöht den Multiplikator. „Fast richtig“ (z. B. giftig statt tödlich) zählt teilweise. Ein Giftpilz im Korb verdirbt den ganzen Korb.
 4. **Aufdecken:** Erst danach erscheinen Name, Merkmale, Belohnung und das Ergebnis der Artfrage.
 5. **Karte:** Jeder Fund würfelt eine Ausführung: Normal, Reverse Holo (1 von 6), Holo (1 von 18), Secret Rare (1 von 80) oder Ghost Rare (1 von 250). Leuchtende Pilze haben die fünffache Chance. Neue Arten und neue Ausführungen werden mit einer Kartenzeremonie enthüllt. Im Atlas zeigt die Kartenlupe alle fünf Ausführungen, mit Anzahl oder Schloss.
-6. **Kochen:** Speisepilze kommen in den Korb. Am Lagerfeuer wird daraus ein Gericht. Edle und vielfältige Pilze geben mehr Sporen.
+6. **Kochen:** Speisepilze kommen in den Korb. Am Lagerfeuer wird daraus ein Gericht, das im Inventar landet. Dort kann man es verkaufen (Sporen) oder geniessen (je nach Sternen 10–50 % mehr Sporen für 4–8 Minuten). Edle und vielfältige Pilze machen das Gericht wertvoller.
 7. **Fortschritt:** Stufen schalten acht Gebiete frei: Laubwald, Nadelwald (2), Wiese (4), Totholz (6), Schlosspark (8), Auwald am Bach (10), Hochmoor (12), Bergwald (14). Sporen kaufen Ausrüstung (Korb, Laterne, Moospolster, Myzelnetz). Drei Aufträge laufen immer parallel. Die Eule fliegt selten vorbei – antippen gibt eine Feder.
 
 ## Bezug zur Realität
@@ -45,4 +45,4 @@ Shroomle ist ein Lernspiel und ersetzt keine Pilzkontrolle.
 | `js/karte.js`, `css/karte.css` | Karten mit Federneigung und Holo-Schichten aus der Cardle-Engine |
 | `js/regeln.js` | Gebiete, Mond, Belohnungen, Stufen, Ausrüstung, Kochen, Aufträge |
 | `js/spiel.js` | Kopfleiste, Belohnungseffekte, Funde, Aufträge |
-| `js/ui/*` | Bestimmen, Atlas, Lexikon, Ausrüstung, Kochen, Zeremonien |
+| `js/ui/*` | Bestimmen, Atlas, Lexikon, Inventar, Ausrüstung, Kochen, Zeremonien |

@@ -24,6 +24,7 @@ export function hudInit(el) {
     serie: el.querySelector('.hud-serie'),
     serieZahl: el.querySelector('.hud-serie b'),
     atlas: el.querySelector('[data-nav="atlas"] .badge'),
+    inventar: el.querySelector('[data-nav="inventar"] .badge'),
     mond: el.querySelector('.hud-mond'),
     gebiet: el.querySelector('.hud-gebiet span'),
     auftraege: document.querySelector('.auftraege-liste'),
@@ -46,6 +47,9 @@ export function hudAktualisieren() {
   hud.serie.classList.toggle('lodernd', s.serie >= 15);
   const gefunden = Object.keys(s.funde).length;
   hud.atlas.textContent = `${gefunden}/${PILZE.length}`;
+  const inv = (s.inventar || []).length;
+  hud.inventar.textContent = inv;
+  hud.inventar.classList.toggle('leer', !inv);
   const m = mondInfo();
   hud.mond.dataset.tip = m.name + (m.bonus ? ' – ' + m.bonus : '');
   hud.mond.innerHTML = `<svg viewBox="-12 -12 24 24"><circle r="11" fill="#2a3048"/>${m.neu ? '' : `<path d="${mondPfad(m.p, 11)}" fill="#f4f0dc"/>`}</svg>`;

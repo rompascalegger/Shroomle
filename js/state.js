@@ -7,6 +7,9 @@ export function neuerStand() {
     sporen: 40, xp: 0, level: 1,
     serie: 0, besteSerie: 0,
     korb: [],
+    inventar: [], // gekochte Gerichte: { uid, name, sterne, zutaten, wert, zeit }
+    genuss: null, // aktiver Genuss-Bonus: { name, faktor, bis }
+    gerichtZaehler: 0,
     funde: {}, // id → { n, richtig, falsch, leuchtend, erst }
     ausruestung: { korb: 0, laterne: 0, moos: 0, myzel: 0 },
     gebiet: 'laub',

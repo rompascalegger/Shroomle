@@ -151,6 +151,7 @@ export function bestimmen(pilz) {
     if (t.praechtig !== 1) zeilen.push(t.praechtig > 1 ? 'Prächtiges Exemplar ×1,25' : 'Junges Exemplar ×0,7');
     if (t.giftBonus > 1) zeilen.push('Tödlichen Pilz erkannt ×1,5');
     if (t.leucht > 1) zeilen.push('Leuchtender Fund ×3');
+    if (t.genuss > 1) zeilen.push(`Genuss ×${t.genuss.toFixed(1).replace('.', ',')}`);
     // Kennerfrage auswerten
     let kennerText = '';
     if (artWahl) {

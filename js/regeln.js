@@ -86,6 +86,13 @@ export function pilzZiehen(gebiet) {
 }
 export const leuchtChance = () => (mondInfo().neu ? 1 / 30 : 1 / 60);
 
+// ---------- Genuss (gegessenes Gericht) ----------
+export function genussFaktor() {
+  const g = S().genuss;
+  return g && Date.now() < g.bis ? g.faktor : 1;
+}
+export const genussWerte = (sterne) => ({ faktor: 1 + 0.1 * sterne, minuten: 3 + sterne });
+
 // ---------- Bestimmen ----------
 // Antwort und Wahrheit: e, u, g, t
 export function bewerten(antwort, p, { g, leuchtend, serie }) {
@@ -105,9 +112,10 @@ export function bewerten(antwort, p, { g, leuchtend, serie }) {
   const praechtig = g >= 0.99 ? 1.25 : g >= 0.6 ? 1 : 0.7;
   const giftBonus = urteil === 'richtig' && w === 't' ? 1.5 : 1;
   const leucht = leuchtend ? 3 : 1;
-  const sporen = Math.round(basis * faktor * serieMult * praechtig * giftBonus * leucht);
+  const genuss = genussFaktor();
+  const sporen = Math.round(basis * faktor * serieMult * praechtig * giftBonus * leucht * genuss);
   const xp = Math.round((8 + p.selten * 6) * (faktor > 0 ? Math.max(0.5, faktor) : 0.25) * (leuchtend ? 2 : 1));
-  return { urteil, faktor, sporen, xp, serieNeu, vergiftet, verpasst, teile: { basis, serieMult, praechtig, giftBonus, leucht } };
+  return { urteil, faktor, sporen, xp, serieNeu, vergiftet, verpasst, teile: { basis, serieMult, praechtig, giftBonus, leucht, genuss } };
 }
 
 // ---------- Kochen ----------
