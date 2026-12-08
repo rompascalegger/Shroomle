@@ -200,7 +200,7 @@ function hutpilz(c, g, k = {}) {
       const w = breiteBei(y);
       let d = `M${P(-w, y)}`;
       for (let x = -w, i = 0; x <= w; x += 2.4 * s, i++) d += ` L${P(x, y + (i % 2 ? 1.6 : -1.2) * s)}`;
-      sm += `<path d="${d}" fill="none" stroke="${mf}" stroke-width="${n(1.1 * s)}" opacity=".75"/>`;
+      sm += `<path d="${d}" fill="none" stroke="${mf}" stroke-width="${n(0.8 * s)}" opacity=".5" stroke-linejoin="round"/>`;
     }
   } else if (S.muster === 'schuppen') {
     const start = S.ring ? yTop + Ls * 0.2 : yTop + 2;
@@ -275,8 +275,9 @@ function hutpilz(c, g, k = {}) {
     for (let i = 0; i <= anz; i++) {
       const t = i / anz;
       const [x1, y1] = untenPunkt(t);
-      um += `<path d="M${P(...zentrum)} L${P(x1, y1)}" stroke="${dunkel(uf, 0.28)}" stroke-width="${n(sw * s)}"/>`;
-      if (i % 2) { const [x2, y2] = obenPunkt(t); um += `<path d="M${P(...zentrum)} L${P(x2, y2)}" stroke="${dunkel(uf, 0.35)}" stroke-width="${n(sw * 0.8 * s)}" opacity=".6"/>`; }
+      const start = (x, y, f) => [lerp(zentrum[0], x, f), lerp(zentrum[1], y, f)];
+      um += `<path d="M${P(...start(x1, y1, 0.22))} L${P(x1, y1)}" stroke="${dunkel(uf, 0.28)}" stroke-width="${n(sw * s)}"/>`;
+      if (i % 2) { const [x2, y2] = obenPunkt(t); um += `<path d="M${P(...start(x2, y2, 0.3))} L${P(x2, y2)}" stroke="${dunkel(uf, 0.35)}" stroke-width="${n(sw * 0.8 * s)}" opacity=".45"/>`; }
     }
     if (Un.flecken) for (let i = 0; i < 5; i++) { const [x, y] = untenPunkt(0.15 + r() * 0.7); um += `<ellipse cx="${n(x * 0.8)}" cy="${n(lerp(zentrum[1], y, 0.7))}" rx="${n(2.5 * s)}" ry="${n(1.2 * s)}" fill="${Un.flecken}" opacity=".6"/>`; }
   } else if (Un.typ === 'roehren') {
@@ -353,7 +354,11 @@ function hutpilz(c, g, k = {}) {
     }
   }
   if (H0.flecken) for (let i = 0; i < 5; i++) { const [x, y] = surf(W * (0.3 + r() * 0.6), (r() - 0.5) * 2.6); hm += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(W * 0.12)}" ry="${n(W * 0.07)}" fill="${H0.flecken}" opacity=".5"/>`; }
-  if (H0.rand === 'gerieft') for (let i = 1; i < 30; i++) { const xr = -W + (2 * W * i) / 30; hm += `<path d="M${P(xr, yr + 0.4)} L${P(xr * 0.97, lerp(yr, obenY(xr), 0.25))}" stroke="${dunkel(f1, 0.3)}" stroke-width="${n(0.45 * s)}" opacity=".6"/>`; }
+  if (H0.rand === 'gerieft') for (let i = 1; i < 34; i++) {
+    const phi = -1.45 + (i / 34) * 2.9;
+    const rho = W * 0.99, [x0, y0] = surf(rho, phi), [x1, y1] = surf(W * (0.78 - r() * 0.1), phi);
+    hm += `<path d="M${P(x0, y0 + 0.6)} Q${P((x0 + x1) / 2, (y0 + y1) / 2 + 0.4)} ${P(x1, y1)}" stroke="${dunkel(f1, 0.25)}" stroke-width="${n(0.4 * s)}" fill="none" opacity="${n((0.25 + r() * 0.2) * Math.cos(phi))}"/>`;
+  }
   if (H0.rand === 'rissig') for (let i = 1; i < 10; i++) { const xr = -W + (2 * W * i) / 10 + (r() - 0.5) * 3; hm += `<path d="M${P(xr, yr + 0.5)} L${P(xr * 0.95, lerp(yr, obenY(xr), 0.32))}" stroke="${dunkel(f1, 0.5)}" stroke-width="${n(0.8 * s)}"/>`; }
   if (H0.randHell) hm += `<path d="M${P(-W, yr)} Q${P(0, yr + U * 0.5)} ${P(W, yr)}" fill="none" stroke="${H0.randHell}" stroke-width="${n(2.4 * s)}" opacity=".75"/>`;
   if (H0.randFarbe && H0.rand !== 'zottig') hm += `<path d="M${P(-W, yr)} Q${P(0, yr + U * 0.5)} ${P(W, yr)}" fill="none" stroke="${H0.randFarbe}" stroke-width="${n(2.2 * s)}" opacity=".9"/>`;
@@ -1062,7 +1067,7 @@ export function pilzBild(art, opts = {}) {
   }
   const schatten = bodenschatten(c, Math.max(breite * 0.9, 14));
   const tief = v.typ === 'hut' || v.typ === 'phallus';
-  const laub = opts.laub === false ? '' : laubdecke(c, Math.max(streuung * 1.05, fbMax * 1.6, 10), tief ? Math.max(fbMax * 3.3, 12) : Math.max(fbMax * 1.2, 8));
+  const laub = opts.laub === false || opts.laub === 'kissen' ? '' : laubdecke(c, Math.max(streuung * 1.05, fbMax * 1.6, 10), tief ? Math.max(fbMax * 3.3, 12) : Math.max(fbMax * 1.2, 8));
   const kissenBreite = Math.max(streuung * 0.95, fbMax * 1.5, 9);
   const kissen = opts.laub === false ? '' : bodenkissen(c, kissenBreite, Math.max(4.5, Math.min(9, fbMax * 0.55 + (gruppe > 1 ? 3 : 0))));
   const pad = 6;

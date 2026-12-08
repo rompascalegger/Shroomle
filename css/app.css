@@ -388,3 +388,6 @@ h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; margin: 0 0 .4
 .t-verwechselbar { color: #ff9a8a; border-color: rgba(255, 120, 100, .55); background: rgba(255, 120, 100, .12); }
 .t-raritaet { color: #d9a8ff; border-color: rgba(200, 150, 255, .5); background: rgba(200, 150, 255, .1); }
 .t-saison { color: #b8e08a; border-color: rgba(160, 220, 120, .45); background: rgba(160, 220, 120, .1); }
+/* Auf offenen Seiten deckt die Kopfleiste den Inhalt beim Scrollen ab */
+.seite-offen .hud { background: rgba(4, 7, 14, .97); box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+@media (max-width: 700px) { .dlg-lupe .lupe { gap: 14px; } .dlg-lupe .lupe-info h3 { font-size: 1.5rem; } }

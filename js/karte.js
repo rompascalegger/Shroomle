@@ -2,6 +2,7 @@
 // Kartengrösse = Seltenheit. Jede Karte gibt es in sechs Ausführungen: Normal, Reverse Holo, Color Rare, Holo, Secret Rare, Ghost Rare.
 import { PILZ, SELTENHEIT, ESS, LEBENSRAUM, MONATE, inSaison } from './pilze.js';
 import { pilzBild } from './pilzart.js';
+import { kartenSzene } from './kartenszene.js';
 import { monat } from './regeln.js';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -42,12 +43,18 @@ function bildUrl(id, seed, mitLaub) {
   if (!bildCache.has(k)) bildCache.set(k, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(pilzBild(PILZ[id], { g: 1, seed, laub: mitLaub }).svg.replace('<svg ', '<svg width="400" height="400" ')));
   return bildCache.get(k);
 }
-function kartenBild(id, seed = 5) {
-  return `<img class="k-img" src="${bildUrl(id, seed, true)}" alt="" draggable="false" decoding="async">`;
+// Kartenbild: Szene nach Lebensraum mit dem Pilz in Pose (ohne Laubdecke)
+const szenenCache = new Map();
+function kartenBild(id) {
+  if (!szenenCache.has(id)) szenenCache.set(id, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(kartenSzene(id)));
+  return `<img class="k-img k-szene" src="${szenenCache.get(id)}" alt="" draggable="false" decoding="async">`;
 }
 function silhouetteBild(id) {
   return `<img class="k-img silhouette" src="${bildUrl(id, 9, false)}" alt="" draggable="false" decoding="async" loading="lazy">`;
 }
+
+const LR_ICON = { laub: '🍂', nadel: '🌲', wiese: '🌾', totholz: '🪵', park: '🏮', auwald: '💧', moor: '🌿', berg: '⛰' };
+const LR_KURZ = { laub: 'Laubwald', nadel: 'Nadelwald', wiese: 'Wiese', totholz: 'Totholz', park: 'Park', auwald: 'Auwald', moor: 'Moor', berg: 'Bergwald' };
 
 export function karteHTML(id, eintrag = { n: 1 }, opts = {}) {
   const p = PILZ[id];
@@ -56,7 +63,8 @@ export function karteHTML(id, eintrag = { n: 1 }, opts = {}) {
   const e = ESS[p.ess];
   const saison = inSaison(p, monat());
   const groesse = opts.groesse ?? sel.groesse;
-  return `<div class="karte sel-${p.selten} holo-${aus}${opts.gesperrt ? ' gesperrt' : ''}${opts.verdeckt ? ' gedreht' : ''}" style="--b:${groesse}px;--selc:${sel.farbe};--essc:${e.farbe}" data-id="${id}">
+  const lr = p.lr[0];
+  return `<div class="karte lr-${lr} sel-${p.selten} holo-${aus}${opts.gesperrt ? ' gesperrt' : ''}${opts.verdeckt ? ' gedreht' : ''}" style="--b:${groesse}px;--selc:${sel.farbe};--essc:${e.farbe}" data-id="${id}">
 <div class="k-dreh"><div class="k-flip">
 <div class="k-vorne">
  <div class="k-rahmen"></div>
@@ -66,9 +74,10 @@ export function karteHTML(id, eintrag = { n: 1 }, opts = {}) {
    ${aus !== 'normal' ? `<div class="k-marke" data-tip="${AUS[aus].name}">${AUS[aus].kurz}</div>` : ''}
    <div class="k-ess" data-tip="${esc(e.name)}${p.wert ? ' · Speisewert ' + p.wert + '/5' : ''}${p.gegart ? ' · nur gut gegart' : ''}">${essIcon(p.ess)}</div>
    ${saison ? '<div class="k-saison" data-tip="Jetzt in Saison">Saison</div>' : ''}
+   <div class="k-lr" data-tip="${esc(LEBENSRAUM[lr])}">${LR_ICON[lr] || ''} ${esc(LR_KURZ[lr] || '')}</div>
   </div>
-  <div class="k-latein">${esc(p.latein)}</div>
-  <div class="k-zeile"><span class="k-esslabel">${esc(e.name)}</span>${p.ess === 'e' ? sterneHTML(p.wert) : ''}</div>
+  <div class="k-tafel"><div class="k-latein">${esc(p.latein)}</div>
+  <div class="k-zeile"><span class="k-esslabel">${esc(e.name)}</span>${p.ess === 'e' ? sterneHTML(p.wert) : ''}</div></div>
   <p class="k-trivia">${esc(p.info)}</p>
   <div class="k-fuss"><span>#${String(p.nr).padStart(3, '0')} · ${esc(sel.name)}</span><span class="k-pips">${AUSFUEHRUNGEN.slice(1).map((a) => `<i class="${eintrag.aus?.[a.key] ? 'hat ' : ''}p-${a.key}"></i>`).join('')}</span></div>
  </div>

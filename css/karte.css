@@ -41,9 +41,9 @@
 .k-bild { position: relative; flex: 1 0 62cqw; max-height: 76cqw; border-radius: 2.4cqw; overflow: hidden; isolation: isolate;
   background: radial-gradient(70% 55% at 50% 30%, #2c3a4c, #101722 70%), #0d131c;
   box-shadow: 0 0 0 .6cqw rgba(0, 0, 0, .55), 0 0 0 .9cqw rgba(255, 255, 255, .1); }
-.k-bild::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(180deg, transparent, #22301c 40%, #131c10); }
-.k-bild-inhalt { position: absolute; inset: 4% 6% 2%; transform: translate(calc(var(--dx, 0) * -5%), calc(var(--dy, 0) * -4%)); }
+.k-bild-inhalt { position: absolute; inset: -4%; transform: translate(calc(var(--dx, 0) * -5%), calc(var(--dy, 0) * -4%)); }
 .k-bild-inhalt svg, .k-bild-inhalt img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; }
+.k-bild-inhalt img.k-szene { object-fit: cover; object-position: 50% 70%; }
 .k-ess { position: absolute; left: 2cqw; bottom: 2cqw; z-index: 3; width: 11cqw; height: 11cqw; border-radius: 50%; display: grid; place-items: center; color: var(--essc);
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .25), rgba(10, 12, 10, .85) 60%); border: .6cqw solid var(--essc); box-shadow: 0 0 2.5cqw color-mix(in srgb, var(--essc) 55%, transparent); }
 .k-ess svg { width: 62%; height: 62%; }
@@ -161,3 +161,18 @@
 .karte.statisch.aktiv { transform: scale(var(--zoom, 1.45)); z-index: 30; content-visibility: visible; cursor: zoom-in; }
 .karte.statisch.aktiv .k-vorne { box-shadow: 0 4cqw 12cqw rgba(0, 0, 0, .7); }
 @media (pointer: coarse) { .karte.statisch.aktiv { touch-action: none; } }
+
+/* ---------- Kartendesign: Stimmung nach Lebensraum ---------- */
+.karte { --habc: #e0a050; }
+.lr-nadel { --habc: #6fc08a; } .lr-wiese { --habc: #b8d870; } .lr-totholz { --habc: #c08a5a; } .lr-park { --habc: #ffd27a; }
+.lr-auwald { --habc: #6ad0e0; } .lr-moor { --habc: #d8a0c8; } .lr-berg { --habc: #a8c4f4; }
+.karte:not(.holo-reverse):not(.holo-color):not(.holo-secret):not(.holo-ghost) .k-panel {
+  background: radial-gradient(130% 55% at 50% 0%, color-mix(in srgb, var(--habc) 26%, transparent), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--habc) 14%, #141c1a), #0a100e); }
+.k-kopf { padding: .6cqw 2cqw; border-radius: 2.4cqw; background: linear-gradient(90deg, color-mix(in srgb, var(--habc) 30%, rgba(0, 0, 0, .4)), rgba(0, 0, 0, .15)); box-shadow: inset 0 -.4cqw 0 color-mix(in srgb, var(--habc) 45%, transparent); }
+.k-bild { flex: 1 0 66cqw; max-height: 80cqw; box-shadow: 0 0 0 .5cqw rgba(0, 0, 0, .6), 0 0 0 .9cqw color-mix(in srgb, var(--habc) 55%, transparent); background: #10161c; }
+.k-lr { position: absolute; left: 2cqw; top: 2cqw; z-index: 3; padding: .8cqw 2.2cqw; border-radius: 3cqw; font: 800 3.1cqw/1 var(--f-ui); color: #10140e; background: color-mix(in srgb, var(--habc) 88%, #fff); box-shadow: 0 .5cqw 1.5cqw rgba(0, 0, 0, .4); }
+.k-tafel { display: grid; gap: .8cqw; padding: 1.4cqw 2cqw; border-radius: 2.2cqw; background: rgba(0, 0, 0, .28); border: .3cqw solid color-mix(in srgb, var(--habc) 30%, transparent); }
+.k-tafel .k-latein { padding: 0; }
+.k-tafel .k-zeile { padding: 0; background: none; }
+.k-trivia { -webkit-line-clamp: 2; }
+.karte.leer .k-lr { display: none; }
